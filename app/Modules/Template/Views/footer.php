@@ -1,89 +1,202 @@
-<footer class="site-footer">
-    <div class="container">
-        <div class="footer-grid">
-            <!-- Brand -->
-            <div>
-                <div class="brand-logo" style="color: #fff; margin-bottom: 14px;">
-                    <div class="brand-icon"><i class="bi bi-box-seam"></i></div>
-                    <div><?= esc($company3 ?? '') ?></div>
-                </div>
-                <p style="font-size: 0.9rem; line-height: 1.6; margin-bottom: 20px; color: #94a3b8;"><?= esc($tagline ?? ($site->comp['tagline'] ?? '')) ?></p>
-                <div style="display: flex; gap: 10px;">
-                    <?php if (!empty($facebookhtml) && $facebookhtml !== '#'): ?>
-                        <a href="<?= esc($facebookhtml) ?>" target="_blank" style="width: 36px; height: 36px; border-radius: 8px; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; color: #fff;"><i class="bi bi-facebook"></i></a>
-                    <?php endif; ?>
-                    <?php if (!empty($twitterhtml) && $twitterhtml !== '#'): ?>
-                        <a href="<?= esc($twitterhtml) ?>" target="_blank" style="width: 36px; height: 36px; border-radius: 8px; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; color: #fff;"><i class="bi bi-twitter-x"></i></a>
-                    <?php endif; ?>
-                    <?php if (!empty($instagramhtml) && $instagramhtml !== '#'): ?>
-                        <a href="<?= esc($instagramhtml) ?>" target="_blank" style="width: 36px; height: 36px; border-radius: 8px; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; color: #fff;"><i class="bi bi-instagram"></i></a>
-                    <?php endif; ?>
-                    <?php if (!empty($linkedinhtml) && $linkedinhtml !== '#'): ?>
-                        <a href="<?= esc($linkedinhtml) ?>" target="_blank" style="width: 36px; height: 36px; border-radius: 8px; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; color: #fff;"><i class="bi bi-linkedin"></i></a>
-                    <?php endif; ?>
-                </div>
-            </div>
+<?php
+/* --------------------------------------------------------------------------
+   FOOTER — links same as the header navbar
+   -------------------------------------------------------------------------- */
+$ftQuickLinks = [
+    '/'        => 'Home',
+    'about'    => 'About Us',
+    'services' => 'Our Services',
+    'blog'     => 'Blog',
+    'city'     => 'States',
+    'faqs'     => 'FAQs',
+    'reviews'  => 'Reviews',
+    'contact'  => 'Contact Us',
+];
 
-            <!-- Quick Links -->
-            <div>
-                <h4 style="color: #fff; margin-bottom: 16px; font-weight: 700;">Navigation</h4>
-                <p style="margin-bottom: 10px;"><a href="<?= site_url('/') ?>" style="color: #cbd5e1;">Home</a></p>
-                <p style="margin-bottom: 10px;"><a href="<?= site_url('about') ?>" style="color: #cbd5e1;">About Us</a></p>
-                <p style="margin-bottom: 10px;"><a href="<?= site_url('why-choose-us') ?>" style="color: #cbd5e1;">Why Choose Us</a></p>
-                <p style="margin-bottom: 10px;"><a href="<?= site_url('services') ?>" style="color: #cbd5e1;">All Services</a></p>
-                <p style="margin-bottom: 10px;"><a href="<?= site_url('city') ?>" style="color: #cbd5e1;">All States & Cities</a></p>
-                <p style="margin-bottom: 10px;"><a href="<?= site_url('privacy-policy') ?>" style="color: #cbd5e1;">Privacy Policy</a></p>
-                <p style="margin-bottom: 10px;"><a href="<?= site_url('terms-and-conditions') ?>" style="color: #cbd5e1;">Terms & Conditions</a></p>
-                <p style="margin-bottom: 10px;"><a href="<?= site_url('contact') ?>" style="color: #cbd5e1;">Contact Us</a></p>
-            </div>
+// Services come from ServiceModel (same list as the navbar "Services" dropdown)
+$ftServices = (new \Modules\Services\Models\ServiceModel())->getAll();
 
-            <!-- Services -->
-            <div>
-                <h4 style="color: #fff; margin-bottom: 16px; font-weight: 700;">Services</h4>
-                <p style="margin-bottom: 10px;"><a href="<?= site_url('services/household-moving') ?>" style="color: #cbd5e1;">Household Moving</a></p>
-                <p style="margin-bottom: 10px;"><a href="<?= site_url('services/office-relocation') ?>" style="color: #cbd5e1;">Office Shifting</a></p>
-                <p style="margin-bottom: 10px;"><a href="<?= site_url('services/vehicle-transportation') ?>" style="color: #cbd5e1;">Car & Bike Moving</a></p>
-                <p style="margin-bottom: 10px;"><a href="<?= site_url('services/warehouse-storage') ?>" style="color: #cbd5e1;">Warehouse Storage</a></p>
-                <p style="margin-bottom: 10px;"><a href="<?= site_url('services/packing-moving') ?>" style="color: #cbd5e1;">Packaging & Crating</a></p>
-            </div>
+// Small trust badges under the company text
+$ftBadges = [
+    ['icon' => 'fa-shield-halved',      'label' => 'Safe Packing'],
+    ['icon' => 'fa-clock-rotate-left',  'label' => 'On-Time Delivery'],
+    ['icon' => 'fa-user-group',         'label' => 'Professional Team'],
+    ['icon' => 'fa-heart',              'label' => 'Customer Satisfaction'],
+];
 
-            <!-- Top City Hubs -->
-            <div>
-                <h4 style="color: #fff; margin-bottom: 16px; font-weight: 700;">Top Locations</h4>
-                <p style="margin-bottom: 10px;"><a href="<?= site_url('city/delhi') ?>" style="color: #cbd5e1;">Delhi NCR</a></p>
-                <p style="margin-bottom: 10px;"><a href="<?= site_url('city/maharashtra') ?>" style="color: #cbd5e1;">Maharashtra</a></p>
-                <p style="margin-bottom: 10px;"><a href="<?= site_url('city/uttar-pradesh') ?>" style="color: #cbd5e1;">Uttar Pradesh</a></p>
-                <p style="margin-bottom: 10px;"><a href="<?= site_url('city/bihar') ?>" style="color: #cbd5e1;">Bihar Hub</a></p>
-                <p style="margin-bottom: 10px;"><a href="<?= site_url('city/karnataka') ?>" style="color: #cbd5e1;">Karnataka</a></p>
-                <p style="margin-bottom: 10px;"><a href="<?= site_url('city/west-bengal') ?>" style="color: #cbd5e1;">West Bengal</a></p>
-            </div>
+// Social icons (set real URLs in app/Config/Site.php)
+$ftSocials = [
+    'fa-facebook-f'  => $facebookhtml ?? '#',
+    'fa-instagram'   => $instagramhtml ?? '#',
+    'fa-x-twitter'   => $twitterhtml ?? '#',
+    'fa-youtube'     => $youtubehtml ?? '#',
+    'fa-linkedin-in' => $linkedinhtml ?? '#',
+];
 
-            <!-- Head Office -->
-            <div>
-                <h4 style="color: #fff; margin-bottom: 16px; font-weight: 700;">Head Office</h4>
-                <p style="margin-bottom: 10px; font-size: 0.9rem; color: #cbd5e1;"><?= esc($address ?? '') ?></p>
-                <p style="margin-bottom: 10px;"><a <?= $phonehtml ?? '' ?> style="color: #38bdf8; font-weight: 700;"><?= esc($phone ?? '') ?></a></p>
-                <p style="margin-bottom: 10px;"><a href="<?= esc($mailhtml ?? '') ?>" style="color: #cbd5e1;"><?= esc($mail ?? '') ?></a></p>
-                <?php if (!empty($whatsapphtml)): ?>
-                <p style="margin-top: 15px;">
-                    <a href="<?= esc($whatsapphtml) ?>" target="_blank" style="display: inline-flex; align-items: center; gap: 8px; background: #25d366; color: #fff; padding: 6px 14px; border-radius: 6px; font-size: 0.85rem; font-weight: 700; text-decoration: none;">
-                        <i class="bi bi-whatsapp"></i> WhatsApp Chat
-                    </a>
-                </p>
-                <?php endif; ?>
-            </div>
+// Company name: last word highlighted (e.g. "SECURE AND SAFE" + "STORAGE")
+$ftNameWords = explode(' ', trim($company3 ?? ''));
+$ftNameLast  = count($ftNameWords) > 1 ? array_pop($ftNameWords) : '';
+$ftNameFirst = implode(' ', $ftNameWords);
+
+$ftTel      = 'tel:' . preg_replace('/[^0-9+]/', '', $phone ?? '');
+$ftLogoFile = 'assets/img/logo/logo.webp';
+?>
+<footer class="site-footer position-relative">
+
+    <!-- ===================== MAIN COLUMNS ===================== -->
+    <div class="position-relative">
+        <!-- Right side decoration: "Pack Move Settle" (very wide screens) -->
+        <div class="ft-deco position-absolute">
+            <div class="ft-script fs-1 ps-4 pt-5" style="transform: rotate(-8deg);">Pack<br>Move<br>Settle <i class="fa-solid fa-heart fs-5" style="color: var(--ft-accent);"></i></div>
+            <i class="fa-solid fa-house position-absolute bottom-0 end-0 me-3" style="font-size: 4rem; color: #d6ecfb;"></i>
         </div>
 
-        <div class="footer-bottom">
-            <div>&copy; <?= date('Y') ?> <?= esc($company3 ?? '') ?>. All rights reserved.</div>
-            <div class="footer-legal-links" style="display: flex; gap: 15px; align-items: center;">
-                <a href="<?= site_url('privacy-policy') ?>" style="color: #94a3b8; text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='#94a3b8'">Privacy Policy</a>
-                <span style="color: rgba(255,255,255,0.25);">|</span>
-                <a href="<?= site_url('terms-and-conditions') ?>" style="color: #94a3b8; text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='#94a3b8'">Terms & Conditions</a>
+        <div class="container py-5">
+            <div class="row g-4 g-lg-0">
+
+                <!-- Company -->
+                <div class="ft-col col-lg-4 pe-lg-5">
+                    <a href="<?= site_url('/') ?>" class="d-inline-block mb-2">
+                        <?php if (is_file(FCPATH . $ftLogoFile)): ?>
+                            <img src="<?= base_url($ftLogoFile) ?>" alt="<?= esc($company3 ?? '', 'attr') ?>" class="img-fluid" style="max-height: 110px;">
+                        <?php else: ?>
+                            <span class="d-block fs-3 fw-bolder text-uppercase lh-sm">
+                                <span class="ft-heading"><?= esc($ftNameFirst) ?></span>
+                                <span class="ft-accent"><?= esc($ftNameLast) ?></span>
+                            </span>
+                        <?php endif; ?>
+                    </a>
+                    <p class="ft-heading fw-semibold mb-3 ft-underline"><?= esc($tagline ?? '') ?></p>
+                    <p class="mb-4"><?= esc($company3 ?? '') ?> provides safe, reliable and affordable storage and relocation solutions for your home, office and vehicle. We make your move stress-free and seamless.</p>
+
+                    <div class="row row-cols-4 g-2 text-center small">
+                        <?php foreach ($ftBadges as $b): ?>
+                            <div class="col">
+                                <span class="ft-icon rounded-circle d-inline-flex align-items-center justify-content-center mb-2 fs-5"><i class="fa-solid <?= $b['icon'] ?>"></i></span>
+                                <div class="lh-sm"><?= esc($b['label']) ?></div>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+
+                <!-- Quick links -->
+                <div class="ft-col col-6 col-md-4 col-lg-2 px-lg-4">
+                    <h5 class="ft-heading fw-bold fs-4 mb-4">Quick Links</h5>
+                    <ul class="ft-links list-unstyled d-grid gap-3 mb-0">
+                        <?php foreach ($ftQuickLinks as $url => $label): ?>
+                            <li><a href="<?= site_url($url) ?>" class="d-inline-flex align-items-center gap-3"><i class="fa-solid fa-chevron-right ft-accent small"></i><?= esc($label) ?></a></li>
+                        <?php endforeach; ?>
+                    </ul>
+                </div>
+
+                <!-- Services -->
+                <div class="ft-col col-6 col-md-4 col-lg-3 px-lg-4">
+                    <h5 class="ft-heading fw-bold fs-4 mb-4">Our Services</h5>
+                    <ul class="ft-links list-unstyled d-grid gap-2 mb-0">
+                        <?php foreach ($ftServices as $svc): ?>
+                            <li>
+                                <a href="<?= site_url('services/' . $svc['slug']) ?>" class="d-inline-flex align-items-center gap-3">
+                                    <span class="ft-icon rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width: 40px; height: 40px;"><i class="fa-solid <?= esc($svc['icon'] ?? 'fa-truck', 'attr') ?>"></i></span>
+                                    <?= esc($svc['title']) ?>
+                                </a>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                </div>
+
+                <!-- Contact -->
+                <div class="ft-col col-md-4 col-lg-3 ps-lg-4">
+                    <h5 class="ft-heading fw-bold fs-4 mb-4">Contact Us</h5>
+                    <ul class="list-unstyled d-grid gap-4 mb-0">
+                        <li class="d-flex gap-3">
+                            <span class="ft-icon rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0 fs-5"><i class="fa-solid fa-location-dot"></i></span>
+                            <span class="small"><?= esc($address ?? '') ?></span>
+                        </li>
+                        <li class="d-flex align-items-center gap-3">
+                            <span class="ft-icon rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0 fs-5"><i class="fa-solid fa-phone"></i></span>
+                            <a href="<?= $ftTel ?>"><?= esc($phone ?? '') ?></a>
+                        </li>
+                        <li class="d-flex align-items-center gap-3">
+                            <span class="ft-icon rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0 fs-5"><i class="fa-regular fa-envelope"></i></span>
+                            <a href="<?= esc($mailhtml ?? '') ?>" class="text-break"><?= esc($mail ?? '') ?></a>
+                        </li>
+                        <?php if (!empty($companydomain)): ?>
+                            <li class="d-flex align-items-center gap-3">
+                                <span class="ft-icon rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0 fs-5"><i class="fa-solid fa-globe"></i></span>
+                                <a href="<?= base_url() ?>" class="text-break">www.<?= esc($companydomain) ?></a>
+                            </li>
+                        <?php endif; ?>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== WAVE ===================== -->
+    <div class="position-relative">
+        <svg class="ft-wave" viewBox="0 0 1440 110" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+                <linearGradient id="ftWaveL" x1="0" x2="1"><stop offset="0" style="stop-color: var(--ft-wave-left)"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient>
+                <linearGradient id="ftWaveR" x1="0" x2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset="1" style="stop-color: var(--ft-wave-right)"/></linearGradient>
+            </defs>
+            <path d="M1440,0 C1280,70 1080,95 860,100 L1440,110 Z" fill="url(#ftWaveR)"/>
+            <path d="M0,40 C180,-5 420,10 600,75 C680,100 760,104 860,104 L0,110 Z" fill="url(#ftWaveL)"/>
+            <rect x="0" y="100" width="1440" height="10" style="fill: var(--ft-bottom-bg)"/>
+        </svg>
+        <div class="ft-wave-text ft-script fs-3 position-absolute d-none d-md-block" style="color: #fff;">Moving Made Easy</div>
+    </div>
+
+    <!-- ===================== BOTTOM BAR ===================== -->
+    <div class="ft-bottom">
+        <div class="container py-4 d-flex flex-column flex-lg-row justify-content-between align-items-center gap-3 small text-center">
+            <div>&copy; <?= date('Y') ?> <?= esc($company3 ?? '') ?>. All Rights Reserved.</div>
+            <div class="vr d-none d-lg-block"></div>
+            <div class="d-flex flex-wrap justify-content-center align-items-center gap-3">
+                <a href="<?= site_url('privacy-policy') ?>">Privacy Policy</a>
+                <span class="opacity-50">|</span>
+                <a href="<?= site_url('terms-and-conditions') ?>">Terms &amp; Conditions</a>
+                <span class="opacity-50">|</span>
+                <a href="<?= site_url('faqs') ?>">FAQs</a>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <span class="fw-semibold text-white me-2">Follow Us</span>
+                <?php foreach ($ftSocials as $icon => $url): ?>
+                    <a href="<?= esc($url) ?>" target="_blank" rel="noopener" class="ft-social rounded-circle d-inline-flex align-items-center justify-content-center"><i class="fa-brands <?= $icon ?>"></i></a>
+                <?php endforeach; ?>
             </div>
         </div>
     </div>
 </footer>
+
+<!-- ===================== FLOATING BUTTONS: Call / WhatsApp / Get Quote ===================== -->
+<!-- Desktop & tablet: round buttons stacked at bottom-right (label slides out on hover) -->
+<div class="fab-stack position-fixed d-none d-md-flex flex-column align-items-end gap-3">
+    <button type="button" class="fab fab-quote rounded-pill border-0 d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#qteModal" aria-label="Get Quote">
+        <span class="fab-label fw-bold">Get Quote</span>
+        <span class="fab-ico rounded-circle d-inline-flex align-items-center justify-content-center"><i class="fa-solid fa-file-invoice"></i></span>
+    </button>
+    <a href="<?= esc($whatsapphtml ?? '#') ?>" target="_blank" rel="noopener" class="fab fab-wa rounded-pill d-flex align-items-center" aria-label="WhatsApp">
+        <span class="fab-label fw-bold">WhatsApp</span>
+        <span class="fab-ico rounded-circle d-inline-flex align-items-center justify-content-center"><i class="fa-brands fa-whatsapp"></i></span>
+    </a>
+    <a href="<?= $ftTel ?>" class="fab fab-call rounded-pill d-flex align-items-center" aria-label="Call <?= esc($phone ?? '', 'attr') ?>">
+        <span class="fab-label fw-bold">Call Now</span>
+        <span class="fab-ico rounded-circle d-inline-flex align-items-center justify-content-center"><i class="fa-solid fa-phone-volume"></i></span>
+    </a>
+</div>
+
+<!-- Mobile: fixed bottom bar with 3 buttons -->
+<div class="fab-bar position-fixed bottom-0 start-0 end-0 d-flex d-md-none gap-2 p-2">
+    <a href="<?= $ftTel ?>" class="fab-call flex-fill rounded-3 d-flex flex-column align-items-center justify-content-center py-2 fw-semibold small">
+        <i class="fa-solid fa-phone-volume fs-5"></i> Call
+    </a>
+    <a href="<?= esc($whatsapphtml ?? '#') ?>" target="_blank" rel="noopener" class="fab-wa flex-fill rounded-3 d-flex flex-column align-items-center justify-content-center py-2 fw-semibold small">
+        <i class="fa-brands fa-whatsapp fs-5"></i> WhatsApp
+    </a>
+    <button type="button" class="fab-quote flex-fill rounded-3 border-0 d-flex flex-column align-items-center justify-content-center py-2 fw-semibold small" data-bs-toggle="modal" data-bs-target="#qteModal">
+        <i class="fa-solid fa-file-invoice fs-5"></i> Get Quote
+    </button>
+</div>
 
 <!-- Quote Modal Component (Callable site-wide) -->
 <?= view('Modules\Contacts\Views\quotemodal') ?>

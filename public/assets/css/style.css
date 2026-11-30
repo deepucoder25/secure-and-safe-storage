@@ -25,6 +25,55 @@
   --bc-active-color: #1e293b;
   --bc-sep-color: #94a3b8;
   --bc-desc-color: #64748b;
+
+  /* ======================================================================
+     NAVIGATION COLORS — sirf yahan colors badlo, poora header badal jayega
+     ====================================================================== */
+  /* Top bar */
+  --tb-bg: var(--dark);                       /* top bar background */
+  --tb-text: #cbd5e1;                         /* top bar text */
+  --tb-link-hover: #ffffff;
+  --tb-icon: var(--secondary);                /* icon color (phone, mail, clock) */
+  --tb-divider: rgba(255, 255, 255, 0.15);    /* thin lines between items */
+  --tb-badge-bg: var(--secondary);            /* "Insured" badge on the left */
+  --tb-badge-text: #ffffff;
+
+  /* Main bar */
+  --mb-bg: #ffffff;                           /* main bar background */
+  --mb-brand-text: var(--dark);               /* company name (when no logo) */
+  --mb-logo-height: 56px;                     /* logo image height */
+  --mb-logo-height-mobile: 42px;
+  --mb-link: var(--dark);                     /* menu links */
+  --mb-link-hover: var(--primary);
+  --mb-link-active: var(--primary);
+  --mb-link-hover-bg: var(--light-bg);        /* link background on hover */
+  --mb-link-active-bg: var(--primary-light);  /* active page link background */
+  --mb-link-active-border: rgba(2, 132, 199, 0.25); /* thin border on active link */
+  --mb-dd-border: var(--border-color);        /* dropdown borders / tile border */
+  --mb-dd-text-muted: var(--text-muted);      /* dropdown small text */
+  --mb-dd-icon-bg: var(--primary-light);      /* tile icon box */
+  --mb-dd-icon: var(--primary);
+  --mb-dd-icon-hover-bg: var(--primary);      /* tile icon on hover */
+  --mb-dd-tile-hover-bg: var(--primary-light); /* row on hover */
+  --mb-dd-tile-hover-border: var(--primary);
+  --mb-cta-from: var(--secondary);            /* "Get Quote" button gradient */
+  --mb-cta-to: var(--secondary-dark);
+  --mb-cta-text: #ffffff;
+  --mb-phone-icon-bg: var(--primary);         /* phone circle */
+  --mb-phone-icon: #ffffff;
+  --mb-phone-ring: rgba(2, 132, 199, 0.35);   /* pulsing ring */
+  --mb-phone-label: var(--text-muted);
+  --mb-phone-number: var(--dark);
+  --mb-ctabox-bg: #ffffff;                    /* outer box (gradient start) */
+  --mb-ctabox-bg-2: var(--primary-light);     /* outer box (gradient end) */
+  --mb-ctabox-border: var(--border-color);
+  --mb-phonebox-bg: #ffffff;                  /* inner phone box */
+  --mb-phonebox-border: var(--border-color);
+  --mb-online-dot: #22c55e;                   /* green "online" dot on phone icon */
+  --mb-phonebox-hover-bg: var(--primary-light);
+  --mb-cta-glow: rgba(249, 115, 22, 0.35);    /* glow under Get Quote */
+  --mb-m-head-from: #0b2a5b;                  /* mobile menu header gradient */
+  --mb-m-head-to: var(--primary);
 }
 
 * {
@@ -51,12 +100,6 @@ a {
   transition: all 0.2s ease-in-out;
 }
 
-.container {
-  width: 100%;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 20px;
-}
 
 /* ==========================================================================
    Buttons
@@ -96,87 +139,119 @@ a {
 }
 
 /* ==========================================================================
-   Topbar
+   NAVIGATION — layout Bootstrap 5 se hai; yahan sirf colors + chhoti styling
+   (colors: --tb-* aur --mb-* in :root)
    ========================================================================== */
-.site-topbar {
-  background: var(--dark);
-  color: #94a3b8;
-  font-size: 0.85rem;
-  padding: 8px 0;
-  border-bottom: 1px solid rgba(255,255,255,0.06);
-}
-.topbar-flex {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-}
+/* Top bar */
+.topbar { background: var(--tb-bg); color: var(--tb-text); font-size: 0.84rem; }
+.topbar a { color: var(--tb-text); }
+.topbar a:hover { color: var(--tb-link-hover); }
+.topbar i { color: var(--tb-icon); }
+.topbar .vr { background-color: var(--tb-divider); opacity: 1; }
+.topbar .tb-badge { background: var(--tb-badge-bg); color: var(--tb-badge-text); }
+.topbar .tb-badge i { color: inherit; }
 
-/* ==========================================================================
-   Navbar
-   ========================================================================== */
-.site-navbar {
-  background: #ffffff;
-  position: sticky;
-  top: 0;
-  z-index: 1000;
-  box-shadow: 0 2px 15px rgba(0,0,0,0.05);
-  padding: 14px 0;
+/* Main bar */
+.mainbar {
+  background: var(--mb-bg);
+  transition: box-shadow 0.3s ease;
+  --bs-navbar-color: var(--mb-link);
+  --bs-navbar-hover-color: var(--mb-link-hover);
+  --bs-navbar-active-color: var(--mb-link-active);
+  --bs-navbar-nav-link-padding-x: 0.8rem;
 }
-.navbar-flex {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+.mainbar .navbar-brand { color: var(--mb-brand-text); }
+.brand-logo-img { height: var(--mb-logo-height); width: auto; max-width: 220px; object-fit: contain; }
+.mainbar .nav-link { font-size: 1.05rem; font-weight: 600; border-radius: 50rem; transition: background 0.2s ease, color 0.2s ease; }
+.mainbar .nav-link:hover,
+.mainbar .nav-link.show { background: var(--mb-link-hover-bg); }
+.mainbar .nav-link.active { background: var(--mb-link-active-bg); box-shadow: inset 0 0 0 1px var(--mb-link-active-border); }
+
+/* Dropdowns — tile grid */
+.mainbar .dropdown-menu { --bs-dropdown-link-hover-bg: transparent; --bs-dropdown-link-active-bg: transparent; }
+.dd-tile {
+  border: 1px solid transparent;
+  color: var(--mb-link);
+  transition: border-color 0.2s ease, background 0.2s ease;
 }
-.brand-logo {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 1.35rem;
-  font-weight: 800;
-  color: var(--dark);
+.dd-tile:hover,
+.dd-tile.active {
+  border-color: var(--mb-dd-tile-hover-border);
+  background: var(--mb-dd-tile-hover-bg);
+  color: var(--mb-link-hover);
 }
-.brand-icon {
-  width: 42px;
-  height: 42px;
-  background: linear-gradient(135deg, var(--primary), var(--secondary));
-  color: #ffffff;
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.25rem;
-  box-shadow: 0 4px 12px rgba(2,132,199,0.3);
-}
-.nav-links {
-  display: flex;
-  align-items: center;
-  list-style: none;
-  gap: 28px;
-  margin: 0;
-  padding: 0;
-}
-.nav-links a {
-  font-weight: 600;
-  font-size: 0.95rem;
-  color: var(--text-main);
-  position: relative;
-  padding: 6px 0;
-}
-.nav-links a:hover,
-.nav-links a.active {
-  color: var(--primary);
-}
-.nav-links a.active::after {
+.dd-icon { width: 36px; height: 36px; background: var(--mb-dd-icon-bg); color: var(--mb-dd-icon); transition: background 0.2s ease, color 0.2s ease; }
+.dd-tile:hover .dd-icon,
+.dd-tile.active .dd-icon { background: var(--mb-dd-icon-hover-bg); color: #ffffff; }
+.dd-arrow { font-size: 0.75rem; color: var(--mb-dd-text-muted); transition: transform 0.2s ease, color 0.2s ease; }
+.dd-tile:hover .dd-arrow { transform: translateX(3px); color: var(--mb-link-hover); }
+.dd-all { background: var(--mb-dd-icon-bg); color: var(--mb-link-active); }
+.dd-all:hover { background: var(--mb-dd-icon-hover-bg); color: #ffffff; }
+@keyframes ddIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* Buttons */
+.btn-quote { background: linear-gradient(135deg, var(--mb-cta-from), var(--mb-cta-to)); color: var(--mb-cta-text) !important; }
+.btn-quote:hover { filter: brightness(1.07); transform: translateY(-1px); }
+.phone-icon { position: relative; width: 40px; height: 40px; background: var(--mb-phone-icon-bg); color: var(--mb-phone-icon); }
+.phone-icon::after {
   content: '';
   position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: 2px;
-  background: var(--primary);
-  border-radius: 2px;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--mb-phone-ring);
+  animation: phonePulse 2s ease-out infinite;
+}
+@keyframes phonePulse { to { transform: scale(1.45); opacity: 0; } }
+.phone-label { font-size: 0.72rem; letter-spacing: 0.06em; color: var(--mb-phone-label); }
+.phone-number { color: var(--mb-phone-number); }
+/* CTA box (Get Quote + phone) */
+.cta-box {
+  background: linear-gradient(135deg, var(--mb-ctabox-bg), var(--mb-ctabox-bg-2));
+  border-color: var(--mb-ctabox-border) !important;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08), inset 0 1px 0 #ffffff;
+}
+.cta-box .btn-quote { box-shadow: 0 8px 18px var(--mb-cta-glow); letter-spacing: 0.02em; }
+.quote-arrow { width: 32px; height: 32px; background: rgba(255, 255, 255, 0.22); transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease; }
+.btn-quote:hover .quote-arrow { background: #ffffff; color: var(--mb-cta-to); transform: rotate(-45deg); }
+.phone-box {
+  background: var(--mb-phonebox-bg);
+  border-color: var(--mb-phonebox-border) !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+  transition: background 0.25s ease, transform 0.25s ease;
+}
+.phone-box:hover { background: var(--mb-phonebox-hover-bg); transform: translateY(-1px); }
+.phone-box:hover .phone-number { color: var(--mb-link-hover); }
+.phone-box .phone-number { font-size: 1.05rem; }
+.phone-online { width: 12px; height: 12px; background: var(--mb-online-dot); z-index: 1; }
+
+@media (min-width: 1200px) {
+  .mainbar .dropdown-menu { width: 340px; margin-top: 0.75rem !important; animation: ddIn 0.2s ease; }
+  .mainbar .dropdown:hover > .dropdown-menu { display: block; }   /* open on hover */
+  .mainbar .dropdown-menu::before { content: ''; position: absolute; left: 0; right: 0; top: -0.8rem; height: 0.8rem; }
+}
+@media (max-width: 1199.98px) {
+  .brand-logo-img { height: var(--mb-logo-height-mobile); }
+
+  /* Mobile slide-in menu */
+  #mainMenu { --bs-offcanvas-width: min(360px, 88vw); background: var(--mb-bg); }
+  .m-head { background: linear-gradient(135deg, var(--mb-m-head-from), var(--mb-m-head-to)); padding: 1.4rem 1.25rem; }
+  .m-head-sub { color: rgba(255, 255, 255, 0.75); font-size: 0.8rem; }
+  .m-label { font-size: 0.72rem; letter-spacing: 0.1em; color: var(--mb-dd-text-muted); }
+  .mainbar .offcanvas-body { padding: 1.25rem; }
+  #mainMenu .nav-link { display: flex; align-items: center; gap: 0.85rem; padding: 0.7rem 0.9rem; border-radius: 0.9rem; }
+  #mainMenu .dropdown-toggle::after { margin-left: auto; transition: transform 0.2s ease; }
+  #mainMenu .dropdown-toggle.show::after { transform: rotate(180deg); }
+  .m-ico { width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; border-radius: 0.7rem; background: var(--mb-dd-icon-bg); color: var(--mb-dd-icon); font-size: 0.95rem; transition: background 0.2s ease, color 0.2s ease; }
+  #mainMenu .nav-link.active .m-ico,
+  #mainMenu .nav-link.show .m-ico { background: var(--mb-dd-icon-hover-bg); color: #ffffff; }
+  #mainMenu .dropdown-menu { box-shadow: none !important; background: var(--mb-link-hover-bg); margin: 0.25rem 0 0.4rem 1.2rem; border-left: 2px solid var(--mb-dd-border) !important; border-radius: 0 0.9rem 0.9rem 0 !important; }
+  #mainMenu .dd-icon { width: 30px; height: 30px; font-size: 0.85rem; }
+  .m-contact { background: var(--mb-link-hover-bg); border: 1px solid var(--mb-dd-border); }
+  .m-contact a:not(.btn) { color: var(--mb-link); }
+  .m-contact-ico { width: 42px; height: 42px; background: var(--mb-phone-icon-bg); color: var(--mb-phone-icon); }
+  .m-contact-label { color: var(--mb-dd-text-muted); font-size: 0.75rem; }
+  .m-social { width: 38px; height: 38px; background: var(--mb-dd-icon-bg); color: var(--mb-dd-icon); }
+  .m-social:hover { background: var(--mb-dd-icon-hover-bg); color: #ffffff; }
 }
 
 /* ==========================================================================
@@ -296,55 +371,99 @@ a {
 }
 
 /* ==========================================================================
-   Footer
+   FOOTER — layout Bootstrap 5 se hai; yahan sirf colors + chhoti styling
    ========================================================================== */
 .site-footer {
-  background: var(--dark);
-  color: #94a3b8;
-  padding: 60px 0 25px;
+  /* Footer colors — sirf yahan badlo */
+  --ft-bg: #ffffff;                            /* main footer base color */
+  --ft-bg-grad-from: rgba(224, 242, 254, 0.75);  /* top gradient (light sky, transparent) */
+  --ft-bg-grad-to: rgba(219, 234, 254, 0.35);    /* bottom gradient (light blue, transparent) */
+  --ft-bg-glow-1: rgba(14, 165, 233, 0.12);      /* soft glow top-right */
+  --ft-bg-glow-2: rgba(29, 78, 216, 0.08);       /* soft glow bottom-left */
+  --ft-heading: #0b2a5b;                       /* headings, company name */
+  --ft-text: #334155;                          /* normal text */
+  --ft-link: #334155;                          /* links */
+  --ft-link-hover: var(--primary);
+  --ft-accent: #0ea5e9;                        /* sky blue: underline, chevrons, highlight words */
+  --ft-icon-bg: #e0f2fe;                       /* round icon background */
+  --ft-icon: #1d4ed8;                          /* icon color */
+  --ft-divider: #e2e8f0;                       /* column lines */
+  --ft-script: #0b2a5b;                        /* handwritten text */
+  --ft-wave-left: #0b2a5b;                     /* left navy wave */
+  --ft-wave-right: #0ea5e9;                    /* right sky-blue wave */
+  --ft-bottom-bg: #0b2a5b;                     /* bottom bar */
+  --ft-bottom-text: #cbd5e1;
+
+  background:
+    radial-gradient(circle at 90% 10%, var(--ft-bg-glow-1), transparent 40%),
+    radial-gradient(circle at 5% 85%, var(--ft-bg-glow-2), transparent 40%),
+    linear-gradient(180deg, var(--ft-bg-grad-from), var(--ft-bg-grad-to)),
+    var(--ft-bg);
+  color: var(--ft-text);
   margin-top: auto;
 }
-.footer-grid {
-  display: grid;
-  grid-template-columns: 1.5fr 1fr 1fr 1.3fr;
-  gap: 40px;
-  margin-bottom: 45px;
-}
-.footer-bottom {
-  border-top: 1px solid rgba(255,255,255,0.08);
-  padding-top: 20px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 0.88rem;
-}
+.site-footer a { color: var(--ft-link); transition: color 0.2s ease, transform 0.2s ease; }
+.site-footer a:hover { color: var(--ft-link-hover); }
+.ft-heading { color: var(--ft-heading); }
+h5.ft-heading::after,
+.ft-underline::after { content: ''; display: block; width: 44px; height: 3px; margin-top: 0.8rem; border-radius: 3px; background: var(--ft-accent); }
+.ft-accent { color: var(--ft-accent); }
+.ft-icon { width: 46px; height: 46px; background: var(--ft-icon-bg); color: var(--ft-icon); }
+.ft-links a:hover { transform: translateX(4px); }
+.ft-script { font-family: 'Caveat', cursive; color: var(--ft-script); line-height: 1.05; }
 
-.mobile-btn {
-  display: none;
-  background: none;
-  border: none;
-  font-size: 1.4rem;
-  color: var(--dark);
-  cursor: pointer;
+
+/* Columns */
+@media (min-width: 992px) {
+  .ft-col + .ft-col { border-left: 1px solid var(--ft-divider); }
 }
+.ft-deco { display: none; right: 0; top: 2rem; width: 190px; height: 300px; border-radius: 120px 0 0 120px; background: linear-gradient(180deg, #eaf6ff, rgba(234, 246, 255, 0)); }
+@media (min-width: 1600px) { .ft-deco { display: block; } }
+
+/* Wave + bottom bar */
+.ft-wave { display: block; width: 100%; height: 110px; }
+@media (max-width: 991.98px) { .ft-wave { height: 60px; } }
+@media (max-width: 575.98px) { .ft-wave { height: 36px; } }
+.ft-wave-text { left: 5%; bottom: 28px; transform: rotate(-6deg); color: #ffffff; }
+.ft-bottom { background: var(--ft-bottom-bg); color: var(--ft-bottom-text); }
+.ft-bottom a { color: var(--ft-bottom-text); }
+.ft-bottom a:hover { color: #ffffff; }
+.ft-bottom .vr { background-color: rgba(255, 255, 255, 0.3); opacity: 1; }
+.ft-social { width: 40px; height: 40px; border: 1.5px solid rgba(255, 255, 255, 0.6); color: #ffffff !important; }
+.ft-social:hover { background: #ffffff; color: var(--ft-bottom-bg) !important; }
+
+/* ==========================================================================
+   FLOATING BUTTONS — Call / WhatsApp / Get Quote (colors: sirf yahan badlo)
+   ========================================================================== */
+:root {
+  --fab-call-from: #0284c7;   --fab-call-to: #1d4ed8;     /* Call */
+  --fab-wa-from: #25d366;     --fab-wa-to: #128c7e;       /* WhatsApp */
+  --fab-quote-from: #f59e0b;  --fab-quote-to: #f97316;    /* Get Quote */
+  --fab-text: #ffffff;
+  --fab-bar-bg: rgba(255, 255, 255, 0.92);                /* mobile bottom bar */
+}
+.fab-call  { background: linear-gradient(135deg, var(--fab-call-from), var(--fab-call-to)); }
+.fab-wa    { background: linear-gradient(135deg, var(--fab-wa-from), var(--fab-wa-to)); }
+.fab-quote { background: linear-gradient(135deg, var(--fab-quote-from), var(--fab-quote-to)); }
+.fab-call, .fab-wa, .fab-quote { color: var(--fab-text) !important; text-decoration: none; }
+
+/* Desktop stack */
+.fab-stack { right: 1.25rem; bottom: 1.5rem; z-index: 1040; }
+.fab { padding: 4px; box-shadow: 0 10px 24px rgba(15, 23, 42, 0.25); transition: transform 0.2s ease, box-shadow 0.2s ease; }
+.fab:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(15, 23, 42, 0.32); }
+.fab-ico { width: 48px; height: 48px; font-size: 1.35rem; background: rgba(255, 255, 255, 0.18); }
+.fab-label { max-width: 0; overflow: hidden; white-space: nowrap; opacity: 0; transition: max-width 0.3s ease, opacity 0.2s ease, padding 0.3s ease; }
+.fab:hover .fab-label { max-width: 140px; opacity: 1; padding: 0 0.6rem 0 1rem; }
+.fab-wa .fab-ico { position: relative; }
+.fab-wa .fab-ico::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--fab-wa-from); animation: fabPulse 1.8s ease-out infinite; }
+@keyframes fabPulse { from { transform: scale(1); opacity: 0.9; } to { transform: scale(1.6); opacity: 0; } }
+
+/* Mobile bottom bar */
+.fab-bar { z-index: 1040; background: var(--fab-bar-bg); backdrop-filter: blur(8px); box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.12); }
+.fab-bar > * { line-height: 1.2; gap: 2px; }
+@media (max-width: 767.98px) { body { padding-bottom: 72px; } }
 
 @media (max-width: 850px) {
-  .site-topbar { display: none; }
-  .mobile-btn { display: block; }
-  .nav-links {
-    display: none;
-    position: absolute;
-    top: 100%;
-    left: 0;
-    width: 100%;
-    background: #ffffff;
-    flex-direction: column;
-    padding: 20px;
-    box-shadow: 0 10px 20px rgba(0,0,0,0.08);
-    gap: 16px;
-  }
-  .nav-links.show { display: flex; }
-  .footer-grid { grid-template-columns: 1fr; }
   .page-banner h1 { font-size: 2rem; }
 }
 
