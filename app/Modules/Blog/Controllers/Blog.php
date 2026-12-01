@@ -39,9 +39,8 @@ class Blog extends BaseController
             ->get()
             ->getResult();
 
-        $company = $this->comp['company3'] ?? '';
-        $data['title']        = "Official Blog & Moving Guides | " . $company;
-        $data['description']  = "Latest moving tips, relocation guides, packing advice, and logistics updates from " . $company . ".";
+        $data['title']        = "Storage & Moving Tips Blog | {$this->brand}";
+        $data['description']  = "Expert tips on packing, storage, home and office shifting and vehicle transport from {$this->brand}. Practical guides for a safe, stress-free move.";
         $data['page']         = 'blog';
         $data['module']       = 'blog';
         $data['blogs']        = $blogs;
@@ -100,9 +99,8 @@ class Blog extends BaseController
             ->get()
             ->getResult();
 
-        $company = $this->comp['company3'] ?? '';
-        $data['title']        = ($blog->meta_title ?: $blog->title) . " | " . $company;
-        $data['description']  = $blog->meta_desc ?: substr(strip_tags($blog->description), 0, 160);
+        $data['title']        = ($blog->meta_title ?: $blog->title) . " | {$this->brand}";
+        $data['description']  = $blog->meta_desc ?: rtrim(mb_strimwidth(trim(preg_replace('/\s+/', ' ', strip_tags((string) $blog->description))), 0, 158, '…'));
         $data['page']         = 'blog-details';
         $data['module']       = 'blog';
         $data['query']        = [$blog];

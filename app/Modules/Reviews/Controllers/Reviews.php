@@ -18,9 +18,8 @@ class Reviews extends BaseController
         $totalRows = $reviewsMdl->count_reviews($starFilter);
         $reviews = $reviewsMdl->get_reviews($perPage, $offset, $starFilter);
 
-        $company = $this->comp['company3'] ?? '';
-        $data['title']       = "Customer Reviews & Ratings | " . $company;
-        $data['description'] = "Detailed feedback and ratings from our satisfied clients. Read genuine reviews about our moving services at " . $company . ".";
+        $data['title']       = "Customer Reviews & Ratings | {$this->brand}";
+        $data['description'] = "Read genuine customer reviews and ratings for {$this->brand}. See what customers say about our storage, packing and moving services in {$this->city}.";
         $data['page']        = 'reviews';
         $data['module']      = 'reviews';
         $data['reviews']     = $reviews;
@@ -137,9 +136,8 @@ class Reviews extends BaseController
             throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
         }
 
-        $company = $this->comp['company3'] ?? '';
-        $data['title']       = "Customer Review - " . $review->name . " | " . $company;
-        $data['description'] = substr(strip_tags($review->r_desc), 0, 160);
+        $data['title']       = "Review by " . $review->name . " | {$this->brand}";
+        $data['description'] = rtrim(mb_strimwidth(trim(preg_replace('/\s+/', ' ', strip_tags((string) $review->r_desc))), 0, 158, '…'));
         $data['page']        = 'single-review';
         $data['module']      = 'reviews';
         $data['review']      = $review;

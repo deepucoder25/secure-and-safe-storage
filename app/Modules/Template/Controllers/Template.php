@@ -64,8 +64,8 @@ class Template extends BaseController
         $comp = $site ? $site->getComp() : [];
 
         $data = [
-            'title'       => "404 - Page Not Found | " . ($comp['company3'] ?? 'Sanvi Packers and Movers'),
-            'description' => "Sorry, the page you are looking for does not exist, has been removed, or is temporarily unavailable.",
+            'title'       => "Page Not Found (404) | " . ucwords(strtolower($comp['company3'] ?? '')),
+            'description' => "Sorry, this page does not exist or has been moved. Explore our storage, packing and moving services or contact us for a free quote.",
             'page'        => '404',
             'module'      => 'template',
             'view_file'   => 'Modules\Template\Views\error_404',

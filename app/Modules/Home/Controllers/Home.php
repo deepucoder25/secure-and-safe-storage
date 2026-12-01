@@ -12,8 +12,8 @@ class Home extends BaseController
     {
         $serviceModel = new ServiceModel();
 
-        $data['title']       = $this->comp['company3'] . ", " . $this->comp['phone'];
-        $data['description'] = "Your trusted partner for hassle-free, secure relocations. Efficient home and office moving services with competitive pricing. Contact " . $this->comp['company3'] . " at " . $this->comp['phone'] . ".";
+        $data['title']       = "{$this->brand} | Storage & Packers Movers {$this->city}";
+        $data['description'] = "{$this->brand} offers CCTV-monitored storage units, safe packing and moving services in {$this->city}. Flexible plans, 24/7 support. Call " . $this->comp['phone'] . ".";
         $data['page']        = 'home';
         $data['module']      = 'home';
         $data['view_file']   = 'Modules\Home\Views\home';

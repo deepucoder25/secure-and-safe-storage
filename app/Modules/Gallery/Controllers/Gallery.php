@@ -16,9 +16,8 @@ class Gallery extends BaseController
             ->get()
             ->getResult();
 
-        $company = $this->comp['company3'] ?? '';
-        $data['title']       = "Photo Gallery | " . $company;
-        $data['description'] = "Explore visual highlights of our cargo handling, warehouse storage, specialized container fleets, and relocation operations at " . $company . ".";
+        $data['title']       = "Photo Gallery | Our Storage Facility | {$this->brand}";
+        $data['description'] = "See photos of our secure storage facility, packing work, moving trucks and relocation team at {$this->brand}, {$this->city}.";
         $data['page']        = 'photo-gallery';
         $data['module']      = 'gallery';
         $data['photos']      = $photos;
@@ -36,9 +35,8 @@ class Gallery extends BaseController
             ->get()
             ->getResult();
 
-        $company = $this->comp['company3'] ?? '';
-        $data['title']       = "Video Gallery | " . $company;
-        $data['description'] = "Watch our step-by-step cargo handling processes, transport safety standards, and relocation operations in action at " . $company . ".";
+        $data['title']       = "Video Gallery | {$this->brand}";
+        $data['description'] = "Watch videos of our storage facility, safe packing process and moving operations to see how {$this->brand} handles your belongings with care.";
         $data['page']        = 'video-gallery';
         $data['module']      = 'gallery';
         $data['videos']      = $videos;

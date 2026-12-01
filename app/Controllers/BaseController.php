@@ -44,6 +44,16 @@ abstract class BaseController extends Controller
     public $db = null;
 
     /**
+     * Brand name in title case for SEO titles ("Secure And Safe Storage")
+     */
+    protected string $brand = '';
+
+    /**
+     * Main service city for SEO copy (Site.php → addressRegion)
+     */
+    protected string $city = '';
+
+    /**
      * Helpers loaded automatically for all controllers.
      *
      * @var list<string>
@@ -81,6 +91,11 @@ abstract class BaseController extends Controller
                 'youtubehtml'   => '#',
             ];
         }
+
+        // SEO helpers for page titles / meta descriptions
+        // "SECURE AND SAFE STORAGE" -> "Secure And Safe Storage", city from Site.php (addressRegion)
+        $this->brand = ucwords(strtolower($this->comp['company3'] ?? ''));
+        $this->city  = $this->comp['addressRegion'] ?? 'India';
 
         // Single database connection point - configured in app/Config/Database.php
         try {

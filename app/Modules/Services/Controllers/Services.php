@@ -12,8 +12,8 @@ class Services extends BaseController
     {
         $serviceModel = new ServiceModel();
 
-        $data['title']       = "Our Relocation Services | " . $this->comp['company3'];
-        $data['description'] = "Explore safe, reliable and affordable packing, moving, car transport, and warehouse services from " . $this->comp['company3'] . ".";
+        $data['title']       = "Storage, Packing & Moving Services | {$this->brand}";
+        $data['description'] = "Secure storage, home & office moving, packing, loading and car & bike transport in {$this->city}. Get a free quote from {$this->brand} today.";
         $data['page']        = 'services';
         $data['module']      = 'services';
         $data['view_file']   = 'Modules\Services\Views\services';
@@ -37,8 +37,9 @@ class Services extends BaseController
             ];
         }
 
-        $data['title']       = $service['title'] . " | " . $this->comp['company3'];
-        $data['description'] = $service['desc'] . " Reliable service provided by " . $this->comp['company3'] . ".";
+        // meta_title / meta_desc come from ServiceModel; {city} = Site.php addressRegion
+        $data['title']       = str_replace('{city}', $this->city, $service['meta_title'] ?? $service['title'] . ' in {city}') . " | {$this->brand}";
+        $data['description'] = str_replace('{city}', $this->city, $service['meta_desc'] ?? rtrim(mb_strimwidth($service['desc'], 0, 158, '…')));
         $data['page']        = 'services';
         $data['module']      = 'services';
         $data['view_file']   = 'Modules\Services\Views\service_detail';

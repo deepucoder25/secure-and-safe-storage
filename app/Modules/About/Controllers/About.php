@@ -9,8 +9,8 @@ class About extends BaseController
 {
     public function index(): string
     {
-        $data['title']       = "About Us | " . $this->comp['company3'];
-        $data['description'] = "Learn more about " . $this->comp['company3'] . ", our legacy, infrastructure, expert team, mission, and vision in the packing and moving industry.";
+        $data['title']       = "About {$this->brand} | Storage Experts in {$this->city}";
+        $data['description'] = "Since " . $this->comp['startYear'] . ", {$this->brand} has provided secure storage units, packing and moving in {$this->city}. Meet our trained team and see why families trust us.";
         $data['page']        = 'about';
         $data['module']      = 'about';
         $data['view_file']   = 'Modules\About\Views\about';
@@ -20,8 +20,8 @@ class About extends BaseController
 
     public function choose(): string
     {
-        $data['title']       = "Why Choose Us | " . $this->comp['company3'];
-        $data['description'] = "Discover why customers trust " . $this->comp['company3'] . " for safe, reliable, and transparently priced shifting, vehicle transport, and corporate relocation services.";
+        $data['title']       = "Why Choose Us | Safe Storage & Moving in {$this->city}";
+        $data['description'] = "CCTV-monitored units, pest control, fire safety, trained crew and transparent pricing. Discover why customers choose {$this->brand} in {$this->city}.";
         $data['page']        = 'why-choose-us';
         $data['module']      = 'whychooseus';
         $data['view_file']   = 'Modules\WhyChooseUs\Views\why_choose_us';
@@ -31,8 +31,8 @@ class About extends BaseController
 
     public function faqs(): string
     {
-        $data['title']       = "Frequently Asked Questions (FAQs) | " . $this->comp['company3'];
-        $data['description'] = "Get answers to common queries about packing and shifting charges, transit insurance, delivery timeline, tracking, and restricted items at " . $this->comp['company3'] . ".";
+        $data['title']       = "Storage & Moving FAQs | {$this->brand}";
+        $data['description'] = "Answers to common questions about storage units, charges, security, transit insurance, booking time and vehicle moving at {$this->brand}, {$this->city}.";
         $data['page']        = 'faqs';
         $data['module']      = 'about';
         $data['view_file']   = 'Modules\About\Views\faqs';
@@ -42,8 +42,8 @@ class About extends BaseController
 
     public function testimonials(): string
     {
-        $data['title']       = "Customer Reviews & Testimonials | " . $this->comp['company3'];
-        $data['description'] = "Read genuine client testimonials and feedback about " . $this->comp['company3'] . " home shifting, vehicle transportation, and office relocation services.";
+        $data['title']       = "Customer Testimonials | {$this->brand}";
+        $data['description'] = "Read real testimonials from customers who stored and moved their belongings with {$this->brand}. Rated " . $this->comp['ratingValue'] . "/5 by happy customers in {$this->city}.";
         $data['page']        = 'testimonials';
         $data['module']      = 'about';
         $data['view_file']   = 'Modules\About\Views\testimonials';
@@ -53,8 +53,8 @@ class About extends BaseController
 
     public function privacy(): string
     {
-        $data['title']       = "Privacy Policy | " . $this->comp['company3'];
-        $data['description'] = "How " . $this->comp['company3'] . " handles and protects your personal data during your relocation.";
+        $data['title']       = "Privacy Policy | {$this->brand}";
+        $data['description'] = "Learn how {$this->brand} collects, uses and protects your personal information when you book storage, packing or moving services with us.";
         $data['page']        = 'privacy';
         $data['module']      = 'about';
         $data['view_file']   = 'Modules\About\Views\privacy';
@@ -64,8 +64,8 @@ class About extends BaseController
 
     public function terms(): string
     {
-        $data['title']       = "Terms & Conditions | " . $this->comp['company3'];
-        $data['description'] = "The terms and conditions governing our relocation services at " . $this->comp['company3'] . ".";
+        $data['title']       = "Terms & Conditions | {$this->brand}";
+        $data['description'] = "Terms and conditions for storage, packing, moving and vehicle transport services by {$this->brand}, {$this->city}. Please read them before booking.";
         $data['page']        = 'terms';
         $data['module']      = 'about';
         $data['view_file']   = 'Modules\About\Views\terms';

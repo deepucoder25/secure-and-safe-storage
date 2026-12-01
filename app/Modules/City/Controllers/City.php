@@ -39,8 +39,8 @@ class City extends BaseController
         $data = [
             'page'        => 'city',
             'module'      => 'city',
-            'title'       => "All India Service " . $this->comp['company3'],
-            'description' => $this->comp['company3'] . " is best packers and movers service provider across India.",
+            'title'       => "Packers and Movers Across India | {$this->brand}",
+            'description' => "{$this->brand} provides storage, packers and movers services across India. Choose your state to find trusted local shifting and storage near you.",
             'view_file'   => 'Modules\City\Views\states',
             'states'      => $this->allStates,
         ];
@@ -76,8 +76,8 @@ class City extends BaseController
         $data = [
             'page'        => 'city',
             'module'      => 'city',
-            'title'       => $this->comp['company3'] . " in " . $stateName,
-            'description' => $this->comp['company3'] . " in " . $stateName . ". Top rated packers and movers services.",
+            'title'       => "Packers and Movers in {$stateName} | {$this->brand}",
+            'description' => "Looking for packers and movers in {$stateName}? {$this->brand} offers safe home shifting, office relocation, vehicle transport and storage in {$stateName}.",
             'view_file'   => 'Modules\City\Views\city_list',
             'stateSlug'   => $stateSlug,
             'stateName'   => $stateName,
@@ -109,8 +109,8 @@ class City extends BaseController
         $data = [
             'page'         => 'city',
             'module'       => 'city',
-            'title'        => "Best Packers and Movers in {$cityName}, {$stateName} | " . $this->comp['company3'],
-            'description'  => "Hire top-rated packers and movers in {$cityName}, {$stateName}. " . $this->comp['company3'] . " offers reliable household shifting and vehicle transport services at affordable rates.",
+            'title'        => "Packers and Movers in {$cityName}, {$stateName} | {$this->brand}",
+            'description'  => "Hire trusted packers and movers in {$cityName}, {$stateName}. Safe packing, home & office shifting, car/bike transport and secure storage. Get a free quote today.",
             'view_file'    => 'Modules\City\Views\city_view',
             'stateSlug'    => $stateSlug,
             'citySlug'     => $citySlug,

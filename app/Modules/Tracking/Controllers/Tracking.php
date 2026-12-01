@@ -10,9 +10,8 @@ class Tracking extends BaseController
 {
     public function index(): string
     {
-        $company = $this->comp['company3'] ?? '';
-        $data['title']       = "Track Your Shipment | " . $company;
-        $data['description'] = "Track your shipment with tracking number, LR number, or GR number. Get real-time updates of your household shifting or vehicle transportation.";
+        $data['title']       = "Track Your Shipment | {$this->brand}";
+        $data['description'] = "Track your household goods or vehicle shipment with {$this->brand}. Enter your tracking, LR or GR number for real-time status updates.";
         $data['page']        = 'tracking';
         $data['module']      = 'tracking';
         $data['view_file']   = 'Modules\Tracking\Views\tracking';
