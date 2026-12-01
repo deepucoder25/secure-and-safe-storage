@@ -255,39 +255,6 @@ a {
 }
 
 /* ==========================================================================
-   Page Banner
-   ========================================================================== */
-.page-banner {
-  background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #0369a1 100%);
-  color: #ffffff;
-  padding: 55px 0 60px;
-  text-align: center;
-  position: relative;
-}
-.page-banner h1 {
-  font-size: 2.6rem;
-  font-weight: 800;
-  margin-bottom: 12px;
-}
-.page-banner p {
-  color: #cbd5e1;
-  font-size: 1.1rem;
-  max-width: 650px;
-  margin: 0 auto 16px;
-}
-.breadcrumbs {
-  display: inline-flex;
-  gap: 8px;
-  align-items: center;
-  background: rgba(255,255,255,0.1);
-  padding: 6px 16px;
-  border-radius: 50px;
-  font-size: 0.85rem;
-  color: #94a3b8;
-}
-.breadcrumbs a { color: #38bdf8; }
-
-/* ==========================================================================
    Section Layouts
    ========================================================================== */
 .section { padding: 65px 0; }
@@ -463,9 +430,6 @@ a {
 .fab-bar > * { line-height: 1.2; gap: 2px; }
 @media (max-width: 767.98px) { body { padding-bottom: 72px; } }
 
-@media (max-width: 850px) {
-  .page-banner h1 { font-size: 2rem; }
-}
 
 /* ==========================================================================
    Breadcrumbs Section - Minimal & Clean Design
@@ -1567,4 +1531,64 @@ i.ss-svc__svg { width: auto; height: auto; }
 
 @media (prefers-reduced-motion: reduce) {
   .ss-sec *, .ss-sec *::before, .ss-sec *::after { animation: none !important; transition: none !important; }
+}
+
+/* ==========================================================================
+   DYNAMIC BREADCRUMB BANNER (app/Modules/About/Views/dynamic_breadcrumb.php)
+   ========================================================================== */
+.ss-bc {
+  padding: 46px 0;
+  background:
+    linear-gradient(90deg, rgba(7,22,64,.96) 0%, rgba(11,42,111,.9) 55%, rgba(11,42,111,.55) 100%),
+    url('../img/hero-section.webp') no-repeat 80% 40% / cover;
+  border-bottom: 4px solid var(--ss-yellow);
+}
+/* diagonal yellow accent on the right */
+.ss-bc::after {
+  content: ""; position: absolute; top: 0; bottom: 0; right: -60px; width: 220px;
+  background: linear-gradient(180deg, rgba(245,180,23,.22), rgba(245,180,23,0));
+  transform: skewX(-20deg);
+}
+.ss-bc__head { max-width: 720px; }
+.ss-bc__title {
+  font-size: clamp(1.6rem, 3.2vw, 2.4rem);
+  font-weight: 800; line-height: 1.2; letter-spacing: -.3px;
+  color: #fff;
+}
+.ss-bc__title::after {
+  content: ""; display: block; width: 60px; height: 3px; margin-top: 12px; border-radius: 3px;
+  background: var(--ss-yellow);
+}
+.ss-bc__text { color: #d5def5; font-size: .98rem; line-height: 1.6; }
+
+/* breadcrumb trail */
+.ss-bc__trail {
+  max-width: 100%; gap: 4px 0;
+  padding: 9px 20px;
+  background: rgba(255,255,255,.1);
+  border: 1px solid rgba(255,255,255,.2);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  font-size: .86rem;
+}
+.ss-bc__item { display: inline-flex; align-items: center; color: #d5def5; }
+.ss-bc__item + .ss-bc__item::before {
+  content: "\f054"; font-family: "Font Awesome 6 Free"; font-weight: 900;
+  font-size: .58rem; color: var(--ss-yellow); margin: 0 10px;
+}
+.ss-bc__link { color: #fff; font-weight: 500; transition: color .25s ease; }
+.ss-bc__link i { color: var(--ss-yellow); }
+.ss-bc__link:hover { color: var(--ss-yellow); }
+.ss-bc__item--current { max-width: 240px; color: var(--ss-yellow); font-weight: 600; }
+
+@media (max-width: 991.98px) {
+  .ss-bc { padding: 36px 0; }
+  .ss-bc__title::after { margin-left: auto; margin-right: auto; }
+  .ss-bc::after { display: none; }
+}
+@media (max-width: 575.98px) {
+  .ss-bc { padding: 28px 0; }
+  .ss-bc__text { font-size: .88rem; }
+  .ss-bc__trail { padding: 7px 14px; font-size: .76rem; }
+  .ss-bc__item + .ss-bc__item::before { margin: 0 6px; }
+  .ss-bc__item--current { max-width: 150px; }
 }

@@ -1,13 +1,11 @@
-<div class="page-banner">
-    <div class="container">
-        <div class="breadcrumbs">
-            <a href="<?= site_url('/') ?>"><i class="fa-solid fa-house"></i> Home</a> / <span>Privacy Policy</span>
-        </div>
-        <h1>Privacy Policy</h1>
-        <p>How <?= esc($comp['company3'] ?? 'QuickRelocation') ?> protects, manages, and safeguards your personal
-            information.</p>
-    </div>
-</div>
+<?php
+// Page banner (breadcrumb + H1 + intro) → app/Modules/About/Views/dynamic_breadcrumb.php
+$bcTitle   = 'Privacy Policy';
+$bcText    = ['How we collect, use and protect your personal information.'];
+$bcLinks   = [];
+$bcCurrent = 'Privacy Policy';
+?>
+<?= view('Modules\About\Views\dynamic_breadcrumb', compact('bcTitle', 'bcText', 'bcLinks', 'bcCurrent'), ['saveData' => false]) ?>
 
         <section class="section" style="background: #f8fafc; padding: 50px 0 80px 0;">
             <div class="container" style="max-width: 960px;">

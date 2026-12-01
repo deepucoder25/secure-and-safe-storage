@@ -4,16 +4,14 @@ $starsCount = (int) ($r->stars ?? 5);
 $pDate = !empty($r->posted_date) ? date('M d, Y', strtotime($r->posted_date)) : '';
 $photos = !empty($r->r_img) ? explode(',', $r->r_img) : [];
 ?>
-<div class="page-banner">
-    <div class="container">
-        <div class="breadcrumbs">
-            <a href="<?= site_url('/') ?>"><i class="bi bi-house-door-fill"></i> Home</a> / 
-            <a href="<?= site_url('reviews') ?>">Reviews</a> / 
-            <span>Customer Testimonial</span>
-        </div>
-        <h1>Customer Review</h1>
-    </div>
-</div>
+<?php
+// Page banner (breadcrumb + H1 + intro) → app/Modules/About/Views/dynamic_breadcrumb.php
+$bcTitle   = 'Customer Review';
+$bcText    = ['An honest review of our storage and moving services.'];
+$bcLinks   = ['Reviews' => site_url('reviews')];
+$bcCurrent = 'Customer Review';
+?>
+<?= view('Modules\About\Views\dynamic_breadcrumb', compact('bcTitle', 'bcText', 'bcLinks', 'bcCurrent'), ['saveData' => false]) ?>
 
 <section class="section">
     <div class="container">

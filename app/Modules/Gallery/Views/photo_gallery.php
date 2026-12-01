@@ -1,12 +1,11 @@
-<div class="page-banner">
-    <div class="container">
-        <div class="breadcrumbs">
-            <a href="<?= site_url('/') ?>"><i class="bi bi-house-door-fill"></i> Home</a> / <span>Photo Gallery</span>
-        </div>
-        <h1>Photo Gallery</h1>
-        <p>Explore our latest photo collection and gallery.</p>
-    </div>
-</div>
+<?php
+// Page banner (breadcrumb + H1 + intro) → app/Modules/About/Views/dynamic_breadcrumb.php
+$bcTitle   = 'Photo Gallery';
+$bcText    = ['A look inside our storage facility and moving operations.'];
+$bcLinks   = [];
+$bcCurrent = 'Photo Gallery';
+?>
+<?= view('Modules\About\Views\dynamic_breadcrumb', compact('bcTitle', 'bcText', 'bcLinks', 'bcCurrent'), ['saveData' => false]) ?>
 
 <section class="section">
     <div class="container">

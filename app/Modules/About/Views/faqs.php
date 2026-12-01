@@ -1,12 +1,11 @@
-<div class="page-banner">
-    <div class="container">
-        <div class="breadcrumbs">
-            <a href="<?= site_url('/') ?>"><i class="fa-solid fa-house"></i> Home</a> / <span>FAQs</span>
-        </div>
-        <h1>Frequently Asked Questions</h1>
-        <p>Common questions about shifting process, pricing, packaging, and transit insurance.</p>
-    </div>
-</div>
+<?php
+// Page banner (breadcrumb + H1 + intro) → app/Modules/About/Views/dynamic_breadcrumb.php
+$bcTitle   = 'Frequently Asked Questions';
+$bcText    = ['Quick answers on storage units, moving charges, packing and transit insurance.'];
+$bcLinks   = [];
+$bcCurrent = 'FAQs';
+?>
+<?= view('Modules\About\Views\dynamic_breadcrumb', compact('bcTitle', 'bcText', 'bcLinks', 'bcCurrent'), ['saveData' => false]) ?>
 
 <section class="section">
     <div class="container" style="max-width: 900px;">

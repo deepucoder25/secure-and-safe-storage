@@ -1,12 +1,11 @@
-<div class="page-banner">
-    <div class="container">
-        <div class="breadcrumbs">
-            <a href="<?= site_url('/') ?>"><i class="bi bi-house-door-fill"></i> Home</a> / <span>Video Gallery</span>
-        </div>
-        <h1>Video Gallery</h1>
-        <p>Explore our latest videos and highlights.</p>
-    </div>
-</div>
+<?php
+// Page banner (breadcrumb + H1 + intro) → app/Modules/About/Views/dynamic_breadcrumb.php
+$bcTitle   = 'Video Gallery';
+$bcText    = ['Watch how we pack, move and store your belongings with care.'];
+$bcLinks   = [];
+$bcCurrent = 'Video Gallery';
+?>
+<?= view('Modules\About\Views\dynamic_breadcrumb', compact('bcTitle', 'bcText', 'bcLinks', 'bcCurrent'), ['saveData' => false]) ?>
 
 <section class="section">
     <div class="container">

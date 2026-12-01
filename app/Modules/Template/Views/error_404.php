@@ -5,15 +5,14 @@
  */
 ?>
 
-<div class="page-banner">
-    <div class="container">
-        <div class="breadcrumbs">
-            <a href="<?= site_url('/') ?>"><i class="fa-solid fa-house"></i> Home</a> / <span>404 - Not Found</span>
-        </div>
-        <h1>Page Not Found</h1>
-        <p>The page you requested could not be found or has moved to a new route.</p>
-    </div>
-</div>
+<?php
+// Page banner (breadcrumb + H1 + intro) → app/Modules/About/Views/dynamic_breadcrumb.php
+$bcTitle   = 'Page Not Found';
+$bcText    = ['This page does not exist or has moved. Try the links below.'];
+$bcLinks   = [];
+$bcCurrent = '404 - Not Found';
+?>
+<?= view('Modules\About\Views\dynamic_breadcrumb', compact('bcTitle', 'bcText', 'bcLinks', 'bcCurrent'), ['saveData' => false]) ?>
 
 <section class="pm-404-section">
     <div class="container">

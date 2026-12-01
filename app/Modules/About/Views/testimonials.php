@@ -1,12 +1,11 @@
-<div class="page-banner">
-    <div class="container">
-        <div class="breadcrumbs">
-            <a href="<?= site_url('/') ?>"><i class="fa-solid fa-house"></i> Home</a> / <span>Testimonials</span>
-        </div>
-        <h1>Customer Testimonials & Reviews</h1>
-        <p>See why thousands of families and businesses trust <?= esc($comp['company3']) ?>.</p>
-    </div>
-</div>
+<?php
+// Page banner (breadcrumb + H1 + intro) → app/Modules/About/Views/dynamic_breadcrumb.php
+$bcTitle   = 'Customer Testimonials & Reviews';
+$bcText    = ['Real feedback from customers who stored and moved with us in ' . $addressRegion . '.'];
+$bcLinks   = [];
+$bcCurrent = 'Testimonials';
+?>
+<?= view('Modules\About\Views\dynamic_breadcrumb', compact('bcTitle', 'bcText', 'bcLinks', 'bcCurrent'), ['saveData' => false]) ?>
 
 <section class="section">
     <div class="container">

@@ -5,16 +5,14 @@ $imgSrc = (!empty($post->image) && file_exists(FCPATH . 'uploads/blogs/' . $post
     ? base_url('uploads/blogs/' . $post->image)
     : base_url('assets/images/about/packers_movers.jpg');
 ?>
-<div class="page-banner">
-    <div class="container">
-        <div class="breadcrumbs">
-            <a href="<?= site_url('/') ?>"><i class="bi bi-house-door-fill"></i> Home</a> / 
-            <a href="<?= site_url('blog') ?>">Blog</a> / 
-            <span>Article Details</span>
-        </div>
-        <h1><?= esc($post->title ?? 'Blog Article') ?></h1>
-    </div>
-</div>
+<?php
+// Page banner (breadcrumb + H1 + intro) → app/Modules/About/Views/dynamic_breadcrumb.php
+$bcTitle   = $post->title ?? 'Blog Article';
+$bcText    = ['Storage, packing and moving advice from our experts.'];
+$bcLinks   = ['Blog' => site_url('blog')];
+$bcCurrent = 'Article';
+?>
+<?= view('Modules\About\Views\dynamic_breadcrumb', compact('bcTitle', 'bcText', 'bcLinks', 'bcCurrent'), ['saveData' => false]) ?>
 
 <section class="section">
     <div class="container">

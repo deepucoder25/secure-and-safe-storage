@@ -1,13 +1,11 @@
-<div class="page-banner">
-    <div class="container">
-        <div class="breadcrumbs">
-            <a href="<?= site_url('/') ?>"><i class="fa-solid fa-house"></i> Home</a> / <span>Terms & Conditions</span>
-        </div>
-        <h1>Terms & Conditions</h1>
-        <p>Operational terms, moving guidelines, and service agreements governing
-            <?= esc($comp['company3'] ?? 'QuickRelocation') ?>.</p>
-    </div>
-</div>
+<?php
+// Page banner (breadcrumb + H1 + intro) → app/Modules/About/Views/dynamic_breadcrumb.php
+$bcTitle   = 'Terms & Conditions';
+$bcText    = ['Terms for our storage, packing, moving and vehicle transport services.'];
+$bcLinks   = [];
+$bcCurrent = 'Terms & Conditions';
+?>
+<?= view('Modules\About\Views\dynamic_breadcrumb', compact('bcTitle', 'bcText', 'bcLinks', 'bcCurrent'), ['saveData' => false]) ?>
 
         <section class="section" style="background: #f8fafc; padding: 50px 0 80px 0;">
             <div class="container" style="max-width: 960px;">

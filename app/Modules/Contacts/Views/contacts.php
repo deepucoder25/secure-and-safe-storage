@@ -1,12 +1,11 @@
-<div class="page-banner">
-    <div class="container">
-        <div class="breadcrumbs">
-            <a href="<?= site_url('/') ?>"><i class="fa-solid fa-house"></i> Home</a> / <span>Contact Us</span>
-        </div>
-        <h1>Contact Us For A Free Quote</h1>
-        <p>Have questions about moving dates, packing material, or pricing? Our team is available 24/7 to assist you.</p>
-    </div>
-</div>
+<?php
+// Page banner (breadcrumb + H1 + intro) → app/Modules/About/Views/dynamic_breadcrumb.php
+$bcTitle   = 'Contact Us for a Free Quote';
+$bcText    = ['Call ' . $phone . ' or send an enquiry for a free, no-obligation quote.'];
+$bcLinks   = [];
+$bcCurrent = 'Contact Us';
+?>
+<?= view('Modules\About\Views\dynamic_breadcrumb', compact('bcTitle', 'bcText', 'bcLinks', 'bcCurrent'), ['saveData' => false]) ?>
 
 <section class="section">
     <div class="container">

@@ -1,12 +1,11 @@
-<div class="page-banner">
-    <div class="container">
-        <div class="breadcrumbs">
-            <a href="<?= site_url('/') ?>"><i class="fa-solid fa-house"></i> Home</a> / <a href="<?= site_url('services') ?>">Services</a> / <span><?= esc($service['title']) ?></span>
-        </div>
-        <h1><?= esc($service['title']) ?></h1>
-        <p><?= esc($service['desc']) ?></p>
-    </div>
-</div>
+<?php
+// Page banner (breadcrumb + H1 + intro) → app/Modules/About/Views/dynamic_breadcrumb.php
+$bcTitle   = $service['title'] . ' in ' . $addressRegion;
+$bcText    = ['Professional ' . strtolower($service['title']) . ' with a trained crew and transparent pricing.'];
+$bcLinks   = [];
+$bcCurrent = $service['title'];
+?>
+<?= view('Modules\About\Views\dynamic_breadcrumb', compact('bcTitle', 'bcText', 'bcLinks', 'bcCurrent'), ['saveData' => false]) ?>
 
 <section class="section">
     <div class="container">

@@ -1,12 +1,11 @@
-<div class="page-banner">
-    <div class="container">
-        <div class="breadcrumbs">
-            <a href="<?= site_url('/') ?>"><i class="fa-solid fa-house"></i> Home</a> / <span>About Us</span>
-        </div>
-        <h1>About Our Company</h1>
-        <p>Learn about our journey, certified team, and commitment to delivering peace of mind on every move.</p>
-    </div>
-</div>
+<?php
+// Page banner (breadcrumb + H1 + intro) → app/Modules/About/Views/dynamic_breadcrumb.php
+$bcTitle   = 'About Our Storage & Moving Company';
+$bcText    = ['Trusted storage and packers and movers in ' . $addressRegion . ' since ' . $startYear . '.'];
+$bcLinks   = [];
+$bcCurrent = 'About Us';
+?>
+<?= view('Modules\About\Views\dynamic_breadcrumb', compact('bcTitle', 'bcText', 'bcLinks', 'bcCurrent'), ['saveData' => false]) ?>
 
 <section class="section">
     <div class="container">

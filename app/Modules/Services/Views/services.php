@@ -1,12 +1,11 @@
-<div class="page-banner">
-    <div class="container">
-        <div class="breadcrumbs">
-            <a href="<?= site_url('/') ?>"><i class="fa-solid fa-house"></i> Home</a> / <span>Services</span>
-        </div>
-        <h1>Our Relocation Services</h1>
-        <p>Complete packing, moving, vehicle transport, and safe warehouse storage under one roof.</p>
-    </div>
-</div>
+<?php
+// Page banner (breadcrumb + H1 + intro) → app/Modules/About/Views/dynamic_breadcrumb.php
+$bcTitle   = 'Our Storage & Moving Services';
+$bcText    = ['Storage, packing, moving and vehicle transport in ' . $addressRegion . '.'];
+$bcLinks   = [];
+$bcCurrent = 'Services';
+?>
+<?= view('Modules\About\Views\dynamic_breadcrumb', compact('bcTitle', 'bcText', 'bcLinks', 'bcCurrent'), ['saveData' => false]) ?>
 
 <section class="section">
     <div class="container">

@@ -1,12 +1,11 @@
-<div class="page-banner">
-    <div class="container">
-        <div class="breadcrumbs">
-            <a href="<?= site_url('/') ?>"><i class="bi bi-house-door-fill"></i> Home</a> / <span>Tracking</span>
-        </div>
-        <h1>Track Your Shipment</h1>
-        <p>Enter your tracking number below to check current status and updates.</p>
-    </div>
-</div>
+<?php
+// Page banner (breadcrumb + H1 + intro) → app/Modules/About/Views/dynamic_breadcrumb.php
+$bcTitle   = 'Track Your Shipment';
+$bcText    = ['Enter your tracking, LR or GR number to check shipment status.'];
+$bcLinks   = [];
+$bcCurrent = 'Tracking';
+?>
+<?= view('Modules\About\Views\dynamic_breadcrumb', compact('bcTitle', 'bcText', 'bcLinks', 'bcCurrent'), ['saveData' => false]) ?>
 
 <section class="section">
     <div class="container">

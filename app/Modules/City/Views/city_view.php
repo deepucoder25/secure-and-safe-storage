@@ -1,15 +1,11 @@
-<div class="page-banner">
-    <div class="container">
-        <div class="breadcrumbs">
-            <a href="<?= site_url('/') ?>"><i class="fa-solid fa-house"></i> Home</a> / 
-            <a href="<?= site_url('city') ?>">All States</a> / 
-            <a href="<?= site_url('city/' . $stateSlug) ?>"><?= esc($stateName) ?></a> / 
-            <span><?= esc($cityName) ?></span>
-        </div>
-        <h1>Best Packers and Movers in <?= esc($cityName) ?>, <?= esc($stateName) ?></h1>
-        <p>Reliable, hassle-free household shifting, office moving & vehicle transport with 100% transit insurance in <?= esc($cityName) ?>.</p>
-    </div>
-</div>
+<?php
+// Page banner (breadcrumb + H1 + intro) → app/Modules/About/Views/dynamic_breadcrumb.php
+$bcTitle   = 'Packers and Movers in ' . $cityName . ', ' . $stateName;
+$bcText    = ['Safe home shifting, vehicle transport and secure storage in ' . $cityName . '.'];
+$bcLinks   = ['All States' => site_url('city'), $stateName => site_url('city/' . $stateSlug)];
+$bcCurrent = $cityName;
+?>
+<?= view('Modules\About\Views\dynamic_breadcrumb', compact('bcTitle', 'bcText', 'bcLinks', 'bcCurrent'), ['saveData' => false]) ?>
 
 <section class="section">
     <div class="container">
