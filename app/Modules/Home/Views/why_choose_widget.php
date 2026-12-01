@@ -8,13 +8,20 @@ $advantages = [
     ['icon' => 'fa-headset', 'title' => '24x7 Personal Support', 'desc' => 'A dedicated relocation officer assigned to guide you from pickup survey until final unboxing.'],
 ];
 ?>
-<section class="section">
+<section class="section ss-sec" aria-labelledby="why-title">
     <div class="container">
-        <div class="section-header">
-            <span class="section-badge">Core Advantages</span>
-            <h2 class="section-title">Why Choose Us For Your Move?</h2>
-            <p class="section-subtitle">We combine proven field experience with modern logistics practices for a safe shifting experience.</p>
-        </div>
+        <header class="ss-head text-center mx-auto mb-4 mb-lg-5">
+            <div class="ss-kicker d-flex justify-content-center align-items-center gap-3 mb-3">
+                <span class="ss-eyebrow d-inline-flex align-items-center gap-2 rounded-pill">
+                    <i class="fa-solid fa-award" aria-hidden="true"></i> Core Advantages
+                </span>
+            </div>
+            <h2 id="why-title" class="ss-title mb-2">Why Choose Us <span class="ss-accent">For Your Move?</span></h2>
+            <div class="ss-divider d-flex justify-content-center align-items-center gap-3 mb-3" aria-hidden="true">
+                <i class="fa-solid fa-star"></i>
+            </div>
+            <p class="ss-lead mx-auto mb-0">We combine proven field experience with modern logistics practices for a safe shifting experience.</p>
+        </header>
         <div class="card-grid">
             <?php foreach ($advantages as $w): ?>
                 <div style="background: #ffffff; padding: 25px; border-radius: var(--radius-lg); border: 1px solid var(--border-color); display: flex; gap: 18px; align-items: flex-start;">
@@ -22,7 +29,7 @@ $advantages = [
                         <i class="fa-solid <?= $w['icon'] ?>"></i>
                     </div>
                     <div>
-                        <h4 style="font-size: 1.1rem; font-weight: 700; color: var(--dark); margin-bottom: 6px;"><?= $w['title'] ?></h4>
+                        <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--dark); margin-bottom: 6px;"><?= $w['title'] ?></h3>
                         <p style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.5;"><?= $w['desc'] ?></p>
                     </div>
                 </div>

@@ -18,10 +18,10 @@ $aboutItems = [
 $serviceItems = [];
 foreach ((new \Modules\Services\Models\ServiceModel())->getAll() as $svc) {
     $serviceItems[] = [
-        'url'    => 'services/' . $svc['slug'],
+        'url'    => $svc['slug'],
         'label'  => $svc['title'],
         'icon'   => $svc['icon'] ?? 'fa-truck',
-        'active' => uri_string() === 'services/' . $svc['slug'],
+        'active' => uri_string() === $svc['slug'],
     ];
 }
 foreach ($aboutItems as &$item) {
@@ -108,7 +108,7 @@ $dropdown = function (string $label, array $items, string $footUrl = '', string 
     <div class="container">
         <a href="<?= site_url('/') ?>" class="navbar-brand m-0">
             <?php if (is_file(FCPATH . $logoFile)): ?>
-                <img src="<?= base_url($logoFile) ?>" alt="<?= esc($company3, 'attr') ?>" class="brand-logo-img">
+                <img src="<?= base_url($logoFile) ?>" alt="<?= esc(ucwords(strtolower($company3)) . ' logo - Home', 'attr') ?>" class="brand-logo-img" loading="eager" fetchpriority="high" decoding="async">
             <?php else: ?>
                 <span class="d-block fw-bolder text-uppercase lh-sm fs-6" style="max-width: 170px;"><?= esc($company3) ?></span>
             <?php endif; ?>
@@ -119,7 +119,7 @@ $dropdown = function (string $label, array $items, string $footUrl = '', string 
             <!-- Mobile panel header -->
             <div class="offcanvas-header m-head text-white align-items-start">
                 <div>
-                    <h5 class="offcanvas-title fw-bold text-uppercase lh-sm mb-1" id="mainMenuLabel"><?= esc($company3) ?></h5>
+                    <p class="offcanvas-title h5 fw-bold text-uppercase lh-sm mb-1" id="mainMenuLabel"><?= esc($company3) ?></p>
                     <small class="m-head-sub d-block"><?= esc($tagline ?? '') ?></small>
                 </div>
                 <button type="button" class="btn-close btn-close-white flex-shrink-0 ms-3" data-bs-dismiss="offcanvas" data-bs-target="#mainMenu" aria-label="Close"></button>

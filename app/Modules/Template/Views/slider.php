@@ -61,7 +61,7 @@
                     <a href="<?= site_url('contact') ?>" class="btn ss-btn ss-btn--primary rounded-pill fw-semibold d-inline-flex align-items-center justify-content-center gap-2 text-nowrap flex-fill flex-sm-grow-0">
                         Get a Free Quote <i class="fa-solid fa-arrow-right d-none d-sm-inline"></i>
                     </a>
-                    <a href="<?= site_url('about-us') ?>" class="btn ss-btn ss-btn--outline rounded-pill fw-semibold d-inline-flex align-items-center justify-content-center gap-2 text-nowrap flex-fill flex-sm-grow-0">
+                    <a href="<?= site_url('about') ?>" class="btn ss-btn ss-btn--outline rounded-pill fw-semibold d-inline-flex align-items-center justify-content-center gap-2 text-nowrap flex-fill flex-sm-grow-0">
                         <span class="ss-btn__icon d-inline-flex align-items-center justify-content-center rounded-circle flex-shrink-0"><i class="fa-solid fa-building-shield"></i></span>
                         About Us
                     </a>

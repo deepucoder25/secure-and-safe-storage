@@ -25,12 +25,12 @@ $ftBadges = [
 ];
 
 // Social icons (set real URLs in app/Config/Site.php)
-$ftSocials = [
-    'fa-facebook-f'  => $facebookhtml ?? '#',
-    'fa-instagram'   => $instagramhtml ?? '#',
-    'fa-x-twitter'   => $twitterhtml ?? '#',
-    'fa-youtube'     => $youtubehtml ?? '#',
-    'fa-linkedin-in' => $linkedinhtml ?? '#',
+$ftSocials = [ // icon => [url, label]
+    'fa-facebook-f'  => [$facebookhtml ?? '#', 'Facebook'],
+    'fa-instagram'   => [$instagramhtml ?? '#', 'Instagram'],
+    'fa-x-twitter'   => [$twitterhtml ?? '#', 'X (Twitter)'],
+    'fa-youtube'     => [$youtubehtml ?? '#', 'YouTube'],
+    'fa-linkedin-in' => [$linkedinhtml ?? '#', 'LinkedIn'],
 ];
 
 // Company name: last word highlighted (e.g. "SECURE AND SAFE" + "STORAGE")
@@ -58,7 +58,7 @@ $ftLogoFile = 'assets/img/logo/logo.webp';
                 <div class="ft-col col-lg-4 pe-lg-5">
                     <a href="<?= site_url('/') ?>" class="d-inline-block mb-2">
                         <?php if (is_file(FCPATH . $ftLogoFile)): ?>
-                            <img src="<?= base_url($ftLogoFile) ?>" alt="<?= esc($company3 ?? '', 'attr') ?>" class="img-fluid" style="max-height: 110px;">
+                            <img src="<?= base_url($ftLogoFile) ?>" alt="<?= esc(ucwords(strtolower($company3 ?? '')) . ' logo - Secure Storage, Packers and Movers in ' . ($addressRegion ?? ''), 'attr') ?>" class="img-fluid" style="max-height: 110px;" loading="lazy" decoding="async">
                         <?php else: ?>
                             <span class="d-block fs-3 fw-bolder text-uppercase lh-sm">
                                 <span class="ft-heading"><?= esc($ftNameFirst) ?></span>
@@ -81,7 +81,7 @@ $ftLogoFile = 'assets/img/logo/logo.webp';
 
                 <!-- Quick links -->
                 <div class="ft-col col-6 col-md-4 col-lg-2 px-lg-4">
-                    <h5 class="ft-heading fw-bold fs-4 mb-4">Quick Links</h5>
+                    <h2 class="ft-heading fw-bold fs-4 mb-4">Quick Links</h2>
                     <ul class="ft-links list-unstyled d-grid gap-3 mb-0">
                         <?php foreach ($ftQuickLinks as $url => $label): ?>
                             <li><a href="<?= site_url($url) ?>" class="d-inline-flex align-items-center gap-3"><i class="fa-solid fa-chevron-right ft-accent small"></i><?= esc($label) ?></a></li>
@@ -91,11 +91,11 @@ $ftLogoFile = 'assets/img/logo/logo.webp';
 
                 <!-- Services -->
                 <div class="ft-col col-6 col-md-4 col-lg-3 px-lg-4">
-                    <h5 class="ft-heading fw-bold fs-4 mb-4">Our Services</h5>
+                    <h2 class="ft-heading fw-bold fs-4 mb-4">Our Services</h2>
                     <ul class="ft-links list-unstyled d-grid gap-2 mb-0">
                         <?php foreach ($ftServices as $svc): ?>
                             <li>
-                                <a href="<?= site_url('services/' . $svc['slug']) ?>" class="d-inline-flex align-items-center gap-3">
+                                <a href="<?= site_url($svc['slug']) ?>" class="d-inline-flex align-items-center gap-3">
                                     <span class="ft-icon rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width: 40px; height: 40px;"><i class="fa-solid <?= esc($svc['icon'] ?? 'fa-truck', 'attr') ?>"></i></span>
                                     <?= esc($svc['title']) ?>
                                 </a>
@@ -106,7 +106,7 @@ $ftLogoFile = 'assets/img/logo/logo.webp';
 
                 <!-- Contact -->
                 <div class="ft-col col-md-4 col-lg-3 ps-lg-4">
-                    <h5 class="ft-heading fw-bold fs-4 mb-4">Contact Us</h5>
+                    <h2 class="ft-heading fw-bold fs-4 mb-4">Contact Us</h2>
                     <ul class="list-unstyled d-grid gap-4 mb-0">
                         <li class="d-flex gap-3">
                             <span class="ft-icon rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0 fs-5"><i class="fa-solid fa-location-dot"></i></span>
@@ -160,8 +160,8 @@ $ftLogoFile = 'assets/img/logo/logo.webp';
             </div>
             <div class="d-flex align-items-center gap-2">
                 <span class="fw-semibold text-white me-2">Follow Us</span>
-                <?php foreach ($ftSocials as $icon => $url): ?>
-                    <a href="<?= esc($url) ?>" target="_blank" rel="noopener" class="ft-social rounded-circle d-inline-flex align-items-center justify-content-center"><i class="fa-brands <?= $icon ?>"></i></a>
+                <?php foreach ($ftSocials as $icon => [$url, $label]): ?>
+                    <a href="<?= esc($url) ?>" target="_blank" rel="noopener" class="ft-social rounded-circle d-inline-flex align-items-center justify-content-center" aria-label="<?= esc(ucwords(strtolower($company3 ?? '')) . ' on ' . $label, 'attr') ?>" title="<?= esc($label, 'attr') ?>"><i class="fa-brands <?= $icon ?>" aria-hidden="true"></i></a>
                 <?php endforeach; ?>
             </div>
         </div>

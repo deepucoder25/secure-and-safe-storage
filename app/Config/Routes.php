@@ -34,7 +34,13 @@ $routes->get('contacts/review_modal', '\Modules\Contacts\Controllers\Contacts::r
 // Services Routes
 $routes->get('our-services', '\Modules\Services\Controllers\Services::index');
 $routes->get('services', '\Modules\Services\Controllers\Services::index');
-$routes->get('services/(:segment)', '\Modules\Services\Controllers\Services::detail/$1');
+// Service detail pages live at the site root: /household-moving, /warehouse-storage, ...
+// (list comes from ServiceModel, so new services get a URL automatically)
+foreach ((new \Modules\Services\Models\ServiceModel())->getAll() as $svc) {
+    $routes->get($svc['slug'], '\Modules\Services\Controllers\Services::detail/' . $svc['slug']);
+}
+// Old /services/{slug} URLs → 301 redirect to the new root URL (keeps SEO / old links working)
+$routes->addRedirect('services/(:segment)', '$1', 301);
 $routes->get('home-relocation', '\Modules\Services\Controllers\Services::detail/household-moving');
 $routes->get('office-relocation', '\Modules\Services\Controllers\Services::detail/office-relocation');
 $routes->get('bike-transportation', '\Modules\Services\Controllers\Services::detail/vehicle-transportation');
