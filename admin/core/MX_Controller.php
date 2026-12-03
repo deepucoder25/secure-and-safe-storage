@@ -584,6 +584,308 @@ class CI3_Form_Validation_Bridge
     }
 }
 
+/**
+ * Minimal CI3 "upload" library replacement used by admin modules
+ * ($this->load->library('upload', $config); $this->upload->do_upload('field'); $this->upload->data()).
+ * Supported config: upload_path, allowed_types, file_name, overwrite, remove_spaces,
+ * max_size (KB), min_width, min_height, max_width, max_height.
+ */
+class CI3_Upload_Bridge
+{
+    protected $config = [];
+    protected $errors = [];
+    protected $data   = [];
+
+    /** Extensions that must never be stored, whatever allowed_types says. */
+    protected const BLOCKED_EXT = ['php', 'phtml', 'php3', 'php4', 'php5', 'php7', 'phar', 'phps', 'pht', 'cgi', 'pl', 'py', 'sh', 'exe', 'bat', 'js', 'html', 'htm', 'svg', 'htaccess'];
+    protected const IMAGE_EXT   = ['gif', 'jpg', 'jpeg', 'jpe', 'png', 'webp', 'jfif', 'bmp', 'ico'];
+
+    public function __construct(array $config = [])
+    {
+        $this->initialize($config);
+    }
+
+    public function initialize(array $config = [])
+    {
+        $this->config = array_merge([
+            'upload_path'   => '',
+            'allowed_types' => '',
+            'file_name'     => '',
+            'overwrite'     => false,
+            'remove_spaces' => true,
+            'max_size'      => 0,
+            'min_width'     => 0,
+            'min_height'    => 0,
+            'max_width'     => 0,
+            'max_height'    => 0,
+        ], $config);
+        $this->errors = [];
+        $this->data   = [];
+        return $this;
+    }
+
+    public function do_upload($field = 'userfile')
+    {
+        $this->errors = [];
+        $this->data   = [];
+
+        $file = $_FILES[$field] ?? null;
+        if (!$file || !isset($file['error']) || is_array($file['error'])) {
+            return $this->fail('You did not select a file to upload.');
+        }
+        if ($file['error'] !== UPLOAD_ERR_OK) {
+            $map = [
+                UPLOAD_ERR_INI_SIZE   => 'The uploaded file exceeds the maximum allowed size.',
+                UPLOAD_ERR_FORM_SIZE  => 'The uploaded file exceeds the maximum allowed size.',
+                UPLOAD_ERR_PARTIAL    => 'The file was only partially uploaded.',
+                UPLOAD_ERR_NO_FILE    => 'You did not select a file to upload.',
+                UPLOAD_ERR_NO_TMP_DIR => 'The temporary folder is missing.',
+                UPLOAD_ERR_CANT_WRITE => 'The file could not be written to disk.',
+            ];
+            return $this->fail($map[$file['error']] ?? 'The file could not be uploaded.');
+        }
+        if (!is_uploaded_file($file['tmp_name'])) {
+            return $this->fail('The file could not be uploaded.');
+        }
+
+        $origName = (string) $file['name'];
+        $ext      = strtolower(pathinfo($origName, PATHINFO_EXTENSION));
+        $allowed  = array_filter(array_map('strtolower', explode('|', (string) $this->config['allowed_types'])));
+
+        if ($ext === '' || in_array($ext, self::BLOCKED_EXT, true) || ($allowed && !in_array($ext, $allowed, true) && !in_array('*', $allowed, true))) {
+            return $this->fail('The filetype you are attempting to upload is not allowed.');
+        }
+
+        $size = (int) $file['size'];
+        if ((int) $this->config['max_size'] > 0 && $size > (int) $this->config['max_size'] * 1024) {
+            return $this->fail('The file you are attempting to upload is larger than the permitted size.');
+        }
+
+        $isImage = in_array($ext, self::IMAGE_EXT, true);
+        $width = $height = 0;
+        if ($isImage) {
+            $info = @getimagesize($file['tmp_name']);
+            if ($info === false) {
+                return $this->fail('The uploaded file is not a valid image.');
+            }
+            [$width, $height] = $info;
+            $c = $this->config;
+            if (($c['min_width'] && $width < $c['min_width']) || ($c['min_height'] && $height < $c['min_height'])) {
+                $min = array_filter(['width ' . (int) $c['min_width'] . 'px' => $c['min_width'], 'height ' . (int) $c['min_height'] . 'px' => $c['min_height']]);
+                return $this->fail('The image is too small. Minimum ' . implode(' and ', array_keys($min)) . '.');
+            }
+            if (($c['max_width'] && $width > $c['max_width']) || ($c['max_height'] && $height > $c['max_height'])) {
+                return $this->fail('The image is larger than the permitted dimensions.');
+            }
+        }
+
+        $dir = rtrim(str_replace('\\', '/', (string) $this->config['upload_path']), '/') . '/';
+        if ($dir === '/' || (!is_dir($dir) && !@mkdir($dir, 0755, true))) {
+            return $this->fail('The upload path does not appear to be valid.');
+        }
+        if (!is_writable($dir)) {
+            return $this->fail('The upload destination folder does not appear to be writable.');
+        }
+
+        // Final name: file_name override (keeps its own extension if it has one) or the original name
+        $override = (string) $this->config['file_name'];
+        if ($override !== '') {
+            $overrideExt = strtolower(pathinfo($override, PATHINFO_EXTENSION));
+            if ($overrideExt !== '' && !in_array($overrideExt, self::BLOCKED_EXT, true)) {
+                $raw = pathinfo($override, PATHINFO_FILENAME);
+                $ext = $overrideExt;
+            } else {
+                $raw = $override;
+            }
+        } else {
+            $raw = pathinfo($origName, PATHINFO_FILENAME);
+        }
+        if ($this->config['remove_spaces']) {
+            $raw = preg_replace('/\s+/', '_', $raw);
+        }
+        $raw = preg_replace('/[^A-Za-z0-9._-]/', '', $raw);
+        if ($raw === '' || $raw === null) {
+            $raw = bin2hex(random_bytes(8));
+        }
+
+        $fileName = $raw . '.' . $ext;
+        if (!$this->config['overwrite']) {
+            $i = 1;
+            while (file_exists($dir . $fileName)) {
+                $fileName = $raw . $i . '.' . $ext;
+                $i++;
+            }
+        }
+
+        if (!move_uploaded_file($file['tmp_name'], $dir . $fileName)) {
+            return $this->fail('The file could not be moved to the upload folder.');
+        }
+
+        $this->data = [
+            'file_name'    => $fileName,
+            'file_type'    => (string) ($file['type'] ?? ''),
+            'file_path'    => $dir,
+            'full_path'    => $dir . $fileName,
+            'raw_name'     => pathinfo($fileName, PATHINFO_FILENAME),
+            'orig_name'    => $fileName,
+            'client_name'  => $origName,
+            'file_ext'     => '.' . $ext,
+            'file_size'    => round($size / 1024, 2),
+            'is_image'     => $isImage,
+            'image_width'  => $width,
+            'image_height' => $height,
+        ];
+        return true;
+    }
+
+    public function data($index = null)
+    {
+        if ($index === null) {
+            return $this->data;
+        }
+        return $this->data[$index] ?? null;
+    }
+
+    public function display_errors($open = '<p>', $close = '</p>')
+    {
+        $out = '';
+        foreach ($this->errors as $e) {
+            $out .= $open . $e . $close;
+        }
+        return $out;
+    }
+
+    protected function fail($message)
+    {
+        $this->errors[] = $message;
+        return false;
+    }
+}
+
+/**
+ * Minimal CI3 "image_lib" replacement (resize only, GD).
+ * Supported config: source_image, new_image (file or folder), width, height, maintain_ratio, quality.
+ * No width/height → the image is copied as-is. Images are never upscaled.
+ */
+class CI3_Image_Lib_Bridge
+{
+    protected $config = [];
+    protected $errors = [];
+
+    public function __construct(array $config = [])
+    {
+        $this->initialize($config);
+    }
+
+    public function initialize(array $config = [])
+    {
+        $this->config = array_merge([
+            'source_image'   => '',
+            'new_image'      => '',
+            'width'          => 0,
+            'height'         => 0,
+            'maintain_ratio' => true,
+            'quality'        => 85,
+        ], $config);
+        $this->errors = [];
+        return $this;
+    }
+
+    public function clear()
+    {
+        return $this->initialize([]);
+    }
+
+    public function resize()
+    {
+        $src = (string) $this->config['source_image'];
+        if ($src === '' || !is_file($src)) {
+            return $this->fail('Unable to find the source image.');
+        }
+
+        $dest = (string) $this->config['new_image'];
+        if ($dest === '') {
+            $dest = $src;
+        } elseif (substr($dest, -1) === '/' || substr($dest, -1) === '\\' || is_dir($dest)) {
+            $dest = rtrim($dest, '/\\') . '/' . basename($src);
+        }
+        $destDir = dirname($dest);
+        if (!is_dir($destDir) && !@mkdir($destDir, 0755, true)) {
+            return $this->fail('The destination folder could not be created.');
+        }
+
+        $info = @getimagesize($src);
+        $w = (int) $this->config['width'];
+        $h = (int) $this->config['height'];
+
+        // Nothing to resize (or not an image GD can handle) → plain copy
+        if ($info === false || ($w <= 0 && $h <= 0) || !function_exists('imagecreatetruecolor')) {
+            return ($dest === $src || @copy($src, $dest)) ? true : $this->fail('Unable to save the image.');
+        }
+
+        [$ow, $oh, $type] = $info;
+        if ($this->config['maintain_ratio'] || $w <= 0 || $h <= 0) {
+            $ratio = min($w > 0 ? $w / $ow : INF, $h > 0 ? $h / $oh : INF);
+            $ratio = min($ratio, 1); // never upscale
+            $nw = max(1, (int) round($ow * $ratio));
+            $nh = max(1, (int) round($oh * $ratio));
+        } else {
+            $nw = min($w, $ow);
+            $nh = min($h, $oh);
+        }
+
+        if ($nw === $ow && $nh === $oh) {
+            return ($dest === $src || @copy($src, $dest)) ? true : $this->fail('Unable to save the image.');
+        }
+
+        switch ($type) {
+            case IMAGETYPE_JPEG: $im = @imagecreatefromjpeg($src); break;
+            case IMAGETYPE_PNG:  $im = @imagecreatefrompng($src);  break;
+            case IMAGETYPE_GIF:  $im = @imagecreatefromgif($src);  break;
+            case IMAGETYPE_WEBP: $im = function_exists('imagecreatefromwebp') ? @imagecreatefromwebp($src) : false; break;
+            default: $im = false;
+        }
+        if (!$im) {
+            return @copy($src, $dest) ? true : $this->fail('Unable to save the image.');
+        }
+
+        $out = imagecreatetruecolor($nw, $nh);
+        if (in_array($type, [IMAGETYPE_PNG, IMAGETYPE_GIF, IMAGETYPE_WEBP], true)) {
+            imagealphablending($out, false);
+            imagesavealpha($out, true);
+            imagefill($out, 0, 0, imagecolorallocatealpha($out, 0, 0, 0, 127));
+        }
+        imagecopyresampled($out, $im, 0, 0, 0, 0, $nw, $nh, $ow, $oh);
+
+        $q = max(10, min(100, (int) $this->config['quality']));
+        switch ($type) {
+            case IMAGETYPE_JPEG: $ok = imagejpeg($out, $dest, $q); break;
+            case IMAGETYPE_PNG:  $ok = imagepng($out, $dest, 6);   break;
+            case IMAGETYPE_GIF:  $ok = imagegif($out, $dest);      break;
+            default:             $ok = imagewebp($out, $dest, $q);
+        }
+        imagedestroy($im);
+        imagedestroy($out);
+
+        return $ok ? true : $this->fail('Unable to save the resized image.');
+    }
+
+    public function display_errors($open = '<p>', $close = '</p>')
+    {
+        $out = '';
+        foreach ($this->errors as $e) {
+            $out .= $open . $e . $close;
+        }
+        return $out;
+    }
+
+    protected function fail($message)
+    {
+        $this->errors[] = $message;
+        return false;
+    }
+}
+
 class CI3_Loader_Bridge
 {
     protected $controller;
@@ -698,8 +1000,24 @@ class CI3_Loader_Bridge
         }
     }
 
-    public function library($library)
+    public function library($library, $config = [])
     {
+        $name = strtolower(basename(str_replace('\\', '/', (string) $library)));
+        $config = is_array($config) ? $config : [];
+
+        if ($name === 'upload') {
+            if (isset($this->controller->upload) && $this->controller->upload instanceof CI3_Upload_Bridge) {
+                $this->controller->upload->initialize($config);
+            } else {
+                $this->controller->upload = new CI3_Upload_Bridge($config);
+            }
+        } elseif ($name === 'image_lib') {
+            if (isset($this->controller->image_lib) && $this->controller->image_lib instanceof CI3_Image_Lib_Bridge) {
+                $this->controller->image_lib->initialize($config);
+            } else {
+                $this->controller->image_lib = new CI3_Image_Lib_Bridge($config);
+            }
+        }
         return true;
     }
 
@@ -747,6 +1065,8 @@ class MX_Controller extends \App\Controllers\BaseController
     public $input;
     public $output;
     public $form_validation;
+    public $upload;
+    public $image_lib;
 
     public function __construct()
     {

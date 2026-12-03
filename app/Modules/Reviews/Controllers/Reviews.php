@@ -10,13 +10,15 @@ class Reviews extends BaseController
 {
     public function index(): string
     {
-        $starFilter = $this->request->getGet('star');
-        $offset = (int) ($this->request->getGet('per_page') ?? 0);
-        $perPage = 9;
+        $starFilter = (int) $this->request->getGet('star');
+        $starFilter = ($starFilter >= 1 && $starFilter <= 5) ? $starFilter : null;
+        $offset  = max(0, (int) ($this->request->getGet('per_page') ?? 0));
+        $perPage = 8;
 
         $reviewsMdl = new Reviews_mdl();
         $totalRows = $reviewsMdl->count_reviews($starFilter);
         $reviews = $reviewsMdl->get_reviews($perPage, $offset, $starFilter);
+        $data['stats'] = $reviewsMdl->get_stats();
 
         $data['title']       = "Customer Reviews & Ratings | {$this->brand}";
         $data['description'] = "Read genuine customer reviews and ratings for {$this->brand}. See what customers say about our storage, packing and moving services in {$this->city}.";
@@ -36,7 +38,7 @@ class Reviews extends BaseController
     {
         if ($this->request->getMethod() === 'POST' || $this->request->getMethod() === 'post') {
             $name    = trim($this->request->getPost('name') ?? '');
-            $email   = trim($this->request->getPost('email') ?? '');
+            $email   = strtolower(trim($this->request->getPost('email') ?? ''));
             $city    = trim($this->request->getPost('city') ?? ($this->request->getPost('title') ?? ''));
             $desc    = trim($this->request->getPost('review') ?? ($this->request->getPost('desc') ?? ''));
             $stars   = (int) ($this->request->getPost('rating') ?? ($this->request->getPost('stars') ?? 5));
@@ -46,8 +48,8 @@ class Reviews extends BaseController
                 || $this->request->getPost('ajax') == '1' 
                 || $this->request->getHeaderLine('X-Requested-With') === 'XMLHttpRequest';
 
-            if (empty($name) || empty($email) || empty($desc)) {
-                $err = 'Name, email, and review experience are required.';
+            if (empty($name) || empty($email) || empty($desc) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                $err = 'Name, a valid email, and review experience are required.';
                 if ($isAjax) {
                     return $this->response->setJSON(['status' => 'error', 'message' => $err]);
                 }
@@ -56,7 +58,7 @@ class Reviews extends BaseController
             }
 
             $db = \Config\Database::connect();
-            $existing = $db->table('reviews')->where('email', $email)->countAllResults();
+            $existing = $db->table('reviews')->where('LOWER(email)', $email)->countAllResults();
             if ($existing > 0) {
                 $err = 'You have already submitted a review with this email address.';
                 if ($isAjax) {
@@ -66,22 +68,28 @@ class Reviews extends BaseController
                 return redirect()->to(site_url('reviews'));
             }
 
-            // Handle optional image uploads
+            // Handle optional image uploads (images only: real MIME check, fixed extension, max 3 files × 5 MB)
             $uploadedImages = [];
+            $allowedMimes   = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/gif' => 'gif'];
             $files = $this->request->getFiles();
             if (!empty($files['review_images'])) {
                 $uploadPath = FCPATH . 'assets/images/reviews/';
                 if (!is_dir($uploadPath)) {
-                    mkdir($uploadPath, 0777, true);
+                    mkdir($uploadPath, 0755, true);
                 }
 
                 $images = is_array($files['review_images']) ? $files['review_images'] : [$files['review_images']];
-                foreach ($images as $img) {
-                    if ($img && $img->isValid() && !$img->hasMoved()) {
-                        $newName = $img->getRandomName();
-                        $img->move($uploadPath, $newName);
-                        $uploadedImages[] = 'assets/images/reviews/' . $newName;
+                foreach (array_slice($images, 0, 3) as $img) {
+                    if (!$img || !$img->isValid() || $img->hasMoved()) {
+                        continue;
                     }
+                    $mime = $img->getMimeType(); // detected from file contents, not the browser
+                    if (!isset($allowedMimes[$mime]) || $img->getSize() > 5 * 1024 * 1024 || @getimagesize($img->getTempName()) === false) {
+                        continue;
+                    }
+                    $newName = bin2hex(random_bytes(12)) . '.' . $allowedMimes[$mime];
+                    $img->move($uploadPath, $newName);
+                    $uploadedImages[] = 'assets/images/reviews/' . $newName;
                 }
             }
 

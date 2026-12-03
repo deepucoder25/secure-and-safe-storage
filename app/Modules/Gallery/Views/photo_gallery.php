@@ -1,84 +1,80 @@
 <?php
+/**
+ * Photo Gallery page
+ * Styles: public/assets/css/style.css → "GALLERY PAGES (.ss-gl-*)"
+ * Click a photo → full-size view via CSS :target lightbox (no JS).
+ */
+
 // Page banner (breadcrumb + H1 + intro) → app/Modules/About/Views/dynamic_breadcrumb.php
 $bcTitle   = 'Photo Gallery';
 $bcText    = ['A look inside our storage facility and moving operations.'];
 $bcLinks   = [];
 $bcCurrent = 'Photo Gallery';
+
+$brandName = ucwords(strtolower($company3));
+$photos    = $photos ?? [];
 ?>
 <?= view('Modules\About\Views\dynamic_breadcrumb', compact('bcTitle', 'bcText', 'bcLinks', 'bcCurrent'), ['saveData' => false]) ?>
 
-<section class="section">
-    <div class="container">
-        <div class="row g-4">
-            <div class="col-lg-8">
-                <div class="row g-4">
-                    <?php if (!empty($photos)): ?>
-                        <?php foreach ($photos as $photo): ?>
-                            <div class="col-md-6">
-                                <div class="card h-100 border-0 shadow-sm rounded-3 overflow-hidden gallery-card">
-                                    <div class="gallery-thumb-wrap">
-                                        <img src="<?= base_url('assets/uploads/gallery/' . ($photo->image ?? '')) ?>" 
-                                             class="card-img-top gallery-thumb" 
-                                             alt="<?= esc($photo->title ?? '') ?>"
-                                             onerror="this.src='<?= base_url('assets/images/about/packers_movers.jpg') ?>'">
-                                    </div>
-                                    <?php if (!empty($photo->title) || !empty($photo->album_name)): ?>
-                                        <div class="card-body p-3">
-                                            <?php if (!empty($photo->album_name)): ?>
-                                                <span class="badge bg-primary-subtle text-primary mb-2"><?= esc($photo->album_name) ?></span>
-                                            <?php endif; ?>
-                                            <?php if (!empty($photo->title)): ?>
-                                                <h5 class="card-title fw-bold fs-6 mb-0"><?= esc($photo->title) ?></h5>
-                                            <?php endif; ?>
-                                        </div>
-                                    <?php endif; ?>
-                                </div>
-                            </div>
-                        <?php endforeach; ?>
-                    <?php else: ?>
-                        <div class="col-12">
-                            <div class="alert alert-info text-center py-5 rounded-4">
-                                <i class="bi bi-images fs-1 d-block mb-2"></i>
-                                Photos will be updated soon.
-                            </div>
-                        </div>
-                    <?php endif; ?>
-                </div>
-            </div>
+<section class="ss-sec ss-gl py-5" id="gallery">
+    <div class="container py-lg-3">
 
-            <!-- Sidebar -->
-            <div class="col-lg-4">
-                <div class="card border-0 shadow-sm rounded-3 p-4 mb-4">
-                    <h4 class="fw-bold fs-5 mb-3">Quick Navigation</h4>
-                    <ul class="list-unstyled mb-0">
-                        <li class="mb-2">
-                            <a href="<?= site_url('photo-gallery') ?>" class="text-decoration-none fw-semibold text-primary d-flex align-items-center justify-content-between p-2 rounded bg-light">
-                                <span><i class="bi bi-camera me-2"></i> Photo Gallery</span>
-                                <i class="bi bi-chevron-right"></i>
-                            </a>
-                        </li>
-                        <li>
-                            <a href="<?= site_url('video-gallery') ?>" class="text-decoration-none fw-semibold text-dark d-flex align-items-center justify-content-between p-2 rounded hover-bg-light">
-                                <span><i class="bi bi-play-circle me-2"></i> Video Gallery</span>
-                                <i class="bi bi-chevron-right"></i>
-                            </a>
-                        </li>
-                    </ul>
-                </div>
+        <?= view('Modules\Gallery\Views\gallery_head', ['active' => 'photo', 'count' => count($photos), 'addressRegion' => $addressRegion], ['saveData' => false]) ?>
 
-                <div class="card border-0 shadow-sm rounded-3 p-4 bg-primary text-white">
-                    <h4 class="fw-bold fs-5 mb-2">Get in Touch</h4>
-                    <p class="small opacity-75 mb-3">Feel free to reach out to our team for any inquiries.</p>
-                    <?php if (!empty($phone)): ?>
-                        <a href="tel:<?= preg_replace('/[^0-9+]/', '', $phone) ?>" class="btn btn-light fw-bold text-primary w-100 mb-2">
-                            <i class="bi bi-telephone-fill me-1"></i> <?= esc($phone) ?>
+        <?php if (!empty($photos)): ?>
+            <ul class="ss-gl__grid list-unstyled row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4 mb-0">
+                <?php foreach ($photos as $i => $photo):
+                    $file  = trim((string) ($photo->image ?? ''));
+                    if ($file === '') continue;
+                    $full  = base_url('assets/uploads/gallery/' . rawurlencode($file));
+                    $thumb = is_file(FCPATH . 'assets/uploads/gallery/thumb/' . $file) ? base_url('assets/uploads/gallery/thumb/' . rawurlencode($file)) : $full;
+                    $title = trim((string) ($photo->title ?? ''));
+                    $album = trim((string) ($photo->album_name ?? ''));
+                    $alt   = $title !== '' ? $title . ' - ' . $brandName . ', ' . $addressRegion : $brandName . ' storage and moving photo ' . ($i + 1);
+                    $id    = 'photo-' . (int) $photo->auto_id;
+                ?>
+                    <li class="col">
+                        <a href="#<?= $id ?>" class="ss-gl-card d-block text-decoration-none">
+                            <span class="ss-gl-card__media d-block">
+                                <img src="<?= esc($thumb, 'attr') ?>" alt="<?= esc($alt, 'attr') ?>" class="ss-gl-card__img" width="600" height="450" loading="lazy" decoding="async">
+                                <span class="ss-gl-card__zoom d-inline-flex align-items-center justify-content-center" aria-hidden="true"><i class="fa-solid fa-expand"></i></span>
+                            </span>
+                            <?php if ($title !== '' || $album !== ''): ?>
+                                <span class="ss-gl-card__body d-block">
+                                    <?php if ($album !== ''): ?><span class="ss-gl-card__tag"><?= esc($album) ?></span><?php endif; ?>
+                                    <?php if ($title !== ''): ?><span class="ss-gl-card__title d-block"><?= esc($title) ?></span><?php endif; ?>
+                                </span>
+                            <?php endif; ?>
                         </a>
-                    <?php endif; ?>
-                    <a href="<?= site_url('contact') ?>" class="btn btn-outline-light w-100">
-                        <i class="bi bi-envelope-fill me-1"></i> Contact Us
+
+                        <!-- Lightbox -->
+                        <div class="ss-gl-box" id="<?= $id ?>" role="dialog" aria-label="<?= esc($title !== '' ? $title : 'Photo', 'attr') ?>">
+                            <a href="#gallery" class="ss-gl-box__bg" aria-label="Close"></a>
+                            <figure class="ss-gl-box__fig mb-0">
+                                <img src="<?= esc($full, 'attr') ?>" alt="<?= esc($alt, 'attr') ?>" loading="lazy">
+                                <?php if ($title !== ''): ?><figcaption><?= esc($title) ?></figcaption><?php endif; ?>
+                            </figure>
+                            <a href="#gallery" class="ss-gl-box__close d-inline-flex align-items-center justify-content-center text-decoration-none" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></a>
+                        </div>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+        <?php else: ?>
+            <div class="ss-gl__empty text-center">
+                <span class="ss-gl__empty-ico d-inline-flex align-items-center justify-content-center mb-3" aria-hidden="true"><i class="fa-solid fa-images"></i></span>
+                <h3 class="ss-gl__empty-title mb-2">Photos Coming Soon</h3>
+                <p class="ss-gl__empty-text mx-auto mb-4">We're adding fresh photos of our storage units, packing work and moving fleet in <?= esc($addressRegion) ?>. Meanwhile, watch our videos or talk to our team.</p>
+                <div class="d-flex flex-wrap justify-content-center gap-2">
+                    <a href="<?= site_url('video-gallery') ?>" class="btn ss-btn ss-btn--primary rounded-pill fw-semibold d-inline-flex align-items-center gap-2">
+                        <i class="fa-solid fa-circle-play" aria-hidden="true"></i> Watch Videos
+                    </a>
+                    <a href="<?= site_url('contact-us') ?>" class="btn ss-btn ss-btn--outline rounded-pill fw-semibold d-inline-flex align-items-center gap-2">
+                        <i class="fa-solid fa-envelope" aria-hidden="true"></i> Contact Us
                     </a>
                 </div>
             </div>
-        </div>
+        <?php endif; ?>
+
+        <?= view('Modules\Gallery\Views\gallery_cta', ['addressRegion' => $addressRegion, 'phone' => $phone, 'phonehtml' => $phonehtml], ['saveData' => false]) ?>
     </div>
 </section>

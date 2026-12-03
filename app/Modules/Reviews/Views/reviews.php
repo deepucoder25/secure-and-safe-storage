@@ -1,275 +1,240 @@
 <?php
+/**
+ * Reviews page
+ * Styles: public/assets/css/style.css → "REVIEWS PAGE (.ss-rv-*)"
+ * Data: $reviews, $stats (average/total/byStar from DB), $star_filter, $total_rows, $per_page, $offset
+ */
+
 // Page banner (breadcrumb + H1 + intro) → app/Modules/About/Views/dynamic_breadcrumb.php
 $bcTitle   = 'Customer Reviews & Ratings';
-$bcText    = ['Genuine ratings and reviews for our storage and moving services.'];
+$bcText    = ['Genuine ratings and reviews for our storage and packers and movers services in ' . $addressRegion . '.'];
 $bcLinks   = [];
 $bcCurrent = 'Reviews';
+
+$stats   = $stats ?? ['total' => 0, 'average' => 0, 'byStar' => [5 => 0, 4 => 0, 3 => 0, 2 => 0, 1 => 0]];
+$avg     = (float) $stats['average'];
+$total   = (int) $stats['total'];
+
+/** Renders 5 star icons (full / half / empty) for a rating. */
+$starIcons = static function (float $value): string {
+    $html = '';
+    for ($i = 1; $i <= 5; $i++) {
+        if ($value >= $i) {
+            $html .= '<i class="fa-solid fa-star"></i>';
+        } elseif ($value >= $i - 0.5) {
+            $html .= '<i class="fa-solid fa-star-half-stroke"></i>';
+        } else {
+            $html .= '<i class="fa-regular fa-star"></i>';
+        }
+    }
+    return $html;
+};
 ?>
 <?= view('Modules\About\Views\dynamic_breadcrumb', compact('bcTitle', 'bcText', 'bcLinks', 'bcCurrent'), ['saveData' => false]) ?>
 
-<section class="section" id="reviewsContainer">
-    <div class="container">
-        <!-- Header & Action Row -->
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 pb-3 mb-4 border-bottom">
-            <div>
-                <h2 class="fw-bold fs-3 mb-1"><i class="bi bi-chat-quote-fill text-primary me-2"></i> Client Feedback</h2>
-                <p class="text-muted small mb-0">Showing verified customer feedback and star ratings.</p>
-            </div>
-            <button class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#reviewModal">
-                <i class="bi bi-pencil-square me-1"></i> Write a Review
-            </button>
-        </div>
+<section class="ss-sec ss-rv py-5" id="reviewsContainer" aria-labelledby="rv-title">
+    <div class="container py-lg-3">
+        <div class="row g-4 g-lg-5">
 
-        <!-- Star Filter Tabs (Instant switching without page reload) -->
-        <div class="d-flex flex-wrap gap-2 mb-4">
-            <button type="button" class="btn btn-sm rounded-pill star-tab-btn <?= empty($star_filter) ? 'btn-primary active' : 'btn-light border' ?>" data-star="all" onclick="filterReviewsTab('all', this)">
-                All Reviews
-            </button>
-            <?php for ($s = 5; $s >= 1; $s--): ?>
-                <button type="button" class="btn btn-sm rounded-pill star-tab-btn <?= ($star_filter == $s) ? 'btn-primary active' : 'btn-light border' ?>" data-star="<?= $s ?>" onclick="filterReviewsTab(<?= $s ?>, this)">
-                    <?= $s ?> <i class="bi bi-star-fill text-warning"></i>
-                </button>
-            <?php endfor; ?>
-        </div>
+            <!-- Left: rating summary -->
+            <aside class="col-lg-4">
+                <div class="ss-rv__summary">
+                    <h2 id="rv-title" class="ss-rv__summary-title mb-3">What Our Customers Say</h2>
 
-        <!-- Live Page Success Alert (shown without page reload) -->
-        <div id="pageSuccessAlert" class="alert alert-success alert-dismissible fade show rounded-3 d-none" role="alert">
-            <i class="bi bi-check-circle-fill me-2"></i><span id="pageSuccessText">Thank you! Your review has been submitted successfully.</span>
-            <button type="button" class="btn-close" onclick="document.getElementById('pageSuccessAlert').classList.add('d-none')" aria-label="Close"></button>
-        </div>
-
-        <!-- Alerts from PHP Flashdata if any -->
-        <?php if (session()->getFlashdata('success')): ?>
-            <div class="alert alert-success alert-dismissible fade show rounded-3" role="alert">
-                <i class="bi bi-check-circle-fill me-2"></i><?= esc(session()->getFlashdata('success')) ?>
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-        <?php endif; ?>
-
-        <?php if (session()->getFlashdata('error')): ?>
-            <div class="alert alert-danger alert-dismissible fade show rounded-3" role="alert">
-                <i class="bi bi-exclamation-triangle-fill me-2"></i><?= esc(session()->getFlashdata('error')) ?>
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-        <?php endif; ?>
-
-        <!-- Empty state for filtered tabs -->
-        <div id="noReviewsMatch" class="alert alert-info text-center py-5 rounded-4 d-none">
-            <i class="bi bi-star fs-1 d-block mb-2 text-warning"></i>
-            <h4 class="fw-bold">No Reviews In This Rating</h4>
-            <p class="text-muted mb-3">Be the first to share your experience with this rating.</p>
-            <button class="btn btn-primary rounded-pill px-4 fw-bold" data-bs-toggle="modal" data-bs-target="#reviewModal">
-                Write a Review
-            </button>
-        </div>
-
-        <!-- Reviews Grid -->
-        <div class="row g-4" id="reviewsList">
-            <?php if (!empty($reviews)): ?>
-                <?php foreach ($reviews as $r): 
-                    $starsCount = (int) ($r->stars ?? 5);
-                    $pDate = !empty($r->posted_date) ? date('M d, Y', strtotime($r->posted_date)) : '';
-                    
-                    // Mask email
-                    $maskedEmail = '';
-                    if (!empty($r->email)) {
-                        $parts = explode('@', $r->email);
-                        $userPart = $parts[0];
-                        $domainPart = $parts[1] ?? '';
-                        $len = strlen($userPart);
-                        $maskedEmail = ($len > 3) 
-                            ? substr($userPart, 0, 2) . str_repeat('*', $len - 3) . substr($userPart, -1) . '@' . $domainPart 
-                            : '***@' . $domainPart;
-                    }
-                    
-                    $photos = !empty($r->r_img) ? explode(',', $r->r_img) : [];
-                ?>
-                    <div class="col-lg-4 col-md-6 review-card-item" data-stars="<?= $starsCount ?>">
-                        <div class="card h-100 border-0 shadow-sm rounded-4 p-4 d-flex flex-column" itemprop="review" itemscope itemtype="https://schema.org/Review">
-                            <meta itemprop="name" content="<?= esc($r->r_title ?: 'Customer Review') ?>" />
-                            <div itemprop="itemReviewed" itemscope itemtype="https://schema.org/LocalBusiness">
-                                <meta itemprop="name" content="<?= esc($company3 ?? '') ?>" />
-                            </div>
-
-                            <div class="d-flex justify-content-between align-items-center mb-3">
-                                <div class="rating text-warning fs-6" itemprop="reviewRating" itemscope itemtype="https://schema.org/Rating">
-                                    <meta itemprop="ratingValue" content="<?= $starsCount ?>" />
-                                    <?php for ($i = 1; $i <= 5; $i++): ?>
-                                        <i class="bi bi-star<?= ($i <= $starsCount) ? '-fill' : '' ?>"></i>
-                                    <?php endfor; ?>
-                                </div>
-                                <span class="text-muted small"><?= esc($pDate) ?></span>
-                            </div>
-
-                            <?php if (!empty($r->r_title) || !empty($r->city)): ?>
-                                <h6 class="fw-bold text-primary mb-2 fs-6">
-                                    <i class="bi bi-geo-alt-fill me-1"></i> <?= esc($r->city ?: $r->r_title) ?>
-                                </h6>
-                            <?php endif; ?>
-
-                            <p class="text-secondary small flex-grow-1 mb-3" itemprop="reviewBody">
-                                "<?= nl2br(esc($r->r_desc ?? '')) ?>"
-                            </p>
-
-                            <?php if (!empty($photos)): ?>
-                                <div class="d-flex gap-2 mb-3 overflow-hidden">
-                                    <?php foreach ($photos as $ph): ?>
-                                        <?php if (!empty(trim($ph))): ?>
-                                            <img src="<?= base_url(trim($ph)) ?>" class="rounded-3 border" style="width: 55px; height: 55px; object-fit: cover;" alt="Review photo">
-                                        <?php endif; ?>
-                                    <?php endforeach; ?>
-                                </div>
-                            <?php endif; ?>
-
-                            <div class="pt-3 border-top d-flex align-items-center gap-2">
-                                <div class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center fw-bold" style="width: 38px; height: 38px; font-size: 0.9rem;">
-                                    <?= strtoupper(substr($r->name ?? 'C', 0, 1)) ?>
-                                </div>
-                                <div>
-                                    <strong class="d-block text-dark small" itemprop="author" itemscope itemtype="https://schema.org/Person">
-                                        <span itemprop="name"><?= esc($r->name ?? 'Customer') ?></span>
-                                    </strong>
-                                    <span class="text-muted small"><?= esc($maskedEmail) ?></span>
-                                </div>
-                            </div>
+                    <div class="ss-rv__score d-flex align-items-center gap-3 mb-4">
+                        <span class="ss-rv__score-num"><?= esc(number_format($avg, 1)) ?></span>
+                        <div>
+                            <div class="ss-rv__stars" role="img" aria-label="Average rating <?= esc(number_format($avg, 1), 'attr') ?> out of 5"><?= $starIcons($avg) ?></div>
+                            <small class="ss-rv__score-sub">Based on <?= esc(number_format($total)) ?> review<?= $total === 1 ? '' : 's' ?></small>
                         </div>
                     </div>
-                <?php endforeach; ?>
-            <?php else: ?>
-                <div class="col-12" id="initialEmptyAlert">
-                    <div class="alert alert-info text-center py-5 rounded-4">
-                        <i class="bi bi-star fs-1 d-block mb-2 text-warning"></i>
-                        <h4 class="fw-bold">No Reviews Yet</h4>
-                        <p class="text-muted mb-3">Be the first to share your experience with us.</p>
-                        <button class="btn btn-primary rounded-pill px-4 fw-bold" data-bs-toggle="modal" data-bs-target="#reviewModal">
-                            Write a Review
-                        </button>
-                    </div>
-                </div>
-            <?php endif; ?>
-        </div>
 
-        <!-- Pagination -->
-        <?php if ($total_rows > $per_page): ?>
-            <div class="d-flex justify-content-center mt-5" id="reviewsPagination">
-                <ul class="pagination">
-                    <?php 
-                    $totalPages = ceil($total_rows / $per_page);
-                    for ($i = 0; $i < $totalPages; $i++): 
-                        $currOffset = $i * $per_page;
-                        $active = ($currOffset == $offset) ? 'active' : '';
-                        $filterQuery = !empty($star_filter) ? ('&star=' . $star_filter) : '';
-                    ?>
-                        <li class="page-item <?= $active ?>">
-                            <a class="page-link" href="<?= site_url('reviews?per_page=' . $currOffset . $filterQuery) ?>"><?= $i + 1 ?></a>
-                        </li>
-                    <?php endfor; ?>
-                </ul>
+                    <!-- Rating breakdown doubles as the star filter (plain links, works without JS) -->
+                    <nav aria-label="Filter reviews by rating">
+                        <ul class="list-unstyled d-grid gap-2 mb-4">
+                            <li>
+                                <a href="<?= site_url('reviews') ?>#reviewsContainer" class="ss-rv__bar-link ss-rv__bar-link--all d-flex align-items-center justify-content-between text-decoration-none<?= empty($star_filter) ? ' is-active' : '' ?>"<?= empty($star_filter) ? ' aria-current="true"' : '' ?>>
+                                    <span>All reviews</span>
+                                    <span class="ss-rv__bar-count"><?= esc(number_format($total)) ?></span>
+                                </a>
+                            </li>
+                            <?php foreach ($stats['byStar'] as $s => $count):
+                                $pct    = $total ? round($count / $total * 100) : 0;
+                                $active = ((int) $star_filter === (int) $s);
+                            ?>
+                                <li>
+                                    <a href="<?= site_url('reviews?star=' . $s) ?>#reviewsContainer" class="ss-rv__bar-link d-flex align-items-center gap-2 text-decoration-none<?= $active ? ' is-active' : '' ?>"<?= $active ? ' aria-current="true"' : '' ?>>
+                                        <span class="ss-rv__bar-label flex-shrink-0"><?= $s ?> <i class="fa-solid fa-star" aria-hidden="true"></i></span>
+                                        <span class="ss-rv__bar flex-grow-1" aria-hidden="true"><span style="width: <?= $pct ?>%"></span></span>
+                                        <span class="ss-rv__bar-count flex-shrink-0"><?= $count ?></span>
+                                    </a>
+                                </li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </nav>
+
+                    <button type="button" class="btn ss-btn ss-btn--primary rounded-pill fw-semibold w-100 d-inline-flex align-items-center justify-content-center gap-2" data-bs-toggle="modal" data-bs-target="#reviewModal">
+                        <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Write a Review
+                    </button>
+                    <p class="ss-rv__note mb-0 mt-3"><i class="fa-solid fa-lock" aria-hidden="true"></i> Your email address is never shown publicly.</p>
+                </div>
+            </aside>
+
+            <!-- Right: reviews -->
+            <div class="col-lg-8">
+
+                <!-- Live success alert (after AJAX submit) -->
+                <div id="pageSuccessAlert" class="alert alert-success alert-dismissible fade show rounded-4 d-none" role="status">
+                    <i class="fa-solid fa-circle-check me-2" aria-hidden="true"></i><span id="pageSuccessText">Thank you! Your review has been submitted successfully.</span>
+                    <button type="button" class="btn-close" onclick="document.getElementById('pageSuccessAlert').classList.add('d-none')" aria-label="Close"></button>
+                </div>
+
+                <?php if (session()->getFlashdata('success')): ?>
+                    <div class="alert alert-success alert-dismissible fade show rounded-4" role="status">
+                        <i class="fa-solid fa-circle-check me-2" aria-hidden="true"></i><?= esc(session()->getFlashdata('success')) ?>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                <?php endif; ?>
+                <?php if (session()->getFlashdata('error')): ?>
+                    <div class="alert alert-danger alert-dismissible fade show rounded-4" role="alert">
+                        <i class="fa-solid fa-triangle-exclamation me-2" aria-hidden="true"></i><?= esc(session()->getFlashdata('error')) ?>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                <?php endif; ?>
+
+                <div class="ss-rv__list-head d-flex align-items-center justify-content-between gap-2 mb-3">
+                    <p class="mb-0">
+                        <?php if (!empty($star_filter)): ?>
+                            Showing <strong><?= (int) $total_rows ?></strong> <?= (int) $star_filter ?>-star review<?= (int) $total_rows === 1 ? '' : 's' ?>
+                        <?php else: ?>
+                            Showing <strong><?= (int) $total_rows ?></strong> review<?= (int) $total_rows === 1 ? '' : 's' ?>
+                        <?php endif; ?>
+                    </p>
+                    <?php if (!empty($star_filter)): ?>
+                        <a href="<?= site_url('reviews') ?>#reviewsContainer" class="ss-rv__clear text-decoration-none"><i class="fa-solid fa-xmark" aria-hidden="true"></i> Clear filter</a>
+                    <?php endif; ?>
+                </div>
+
+                <div class="row row-cols-1 row-cols-md-2 g-4" id="reviewsList">
+                    <?php if (!empty($reviews)): ?>
+                        <?php foreach ($reviews as $r):
+                            $starsCount = max(1, min(5, (int) ($r->stars ?? 5)));
+                            $pDate      = !empty($r->posted_date) ? date('M d, Y', strtotime($r->posted_date)) : '';
+                            $isoDate    = !empty($r->posted_date) ? date('Y-m-d', strtotime($r->posted_date)) : '';
+                            $place      = trim((string) ($r->city ?: $r->r_title));
+                            $photos     = array_filter(array_map('trim', explode(',', (string) ($r->r_img ?? ''))));
+                            $reply      = trim((string) ($r->admin_reply ?? ''));
+                        ?>
+                            <div class="col">
+                                <article class="ss-rv-card h-100 d-flex flex-column">
+                                    <i class="fa-solid fa-quote-right ss-rv-card__q" aria-hidden="true"></i>
+
+                                    <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                                        <div class="ss-rv__stars ss-rv__stars--sm" role="img" aria-label="<?= $starsCount ?> out of 5 stars"><?= $starIcons($starsCount) ?></div>
+                                        <?php if ($pDate): ?><time class="ss-rv-card__date" datetime="<?= esc($isoDate, 'attr') ?>"><?= esc($pDate) ?></time><?php endif; ?>
+                                    </div>
+
+                                    <p class="ss-rv-card__text flex-grow-1 mb-3"><?= nl2br(esc($r->r_desc ?? '')) ?></p>
+
+                                    <?php if ($photos): ?>
+                                        <div class="d-flex flex-wrap gap-2 mb-3">
+                                            <?php foreach ($photos as $ph): ?>
+                                                <a href="<?= esc(base_url($ph), 'attr') ?>" target="_blank" rel="noopener">
+                                                    <img src="<?= esc(base_url($ph), 'attr') ?>" class="ss-rv-card__photo" width="60" height="60" loading="lazy" alt="Photo shared by <?= esc($r->name ?? 'customer', 'attr') ?>">
+                                                </a>
+                                            <?php endforeach; ?>
+                                        </div>
+                                    <?php endif; ?>
+
+                                    <?php if ($reply !== ''): ?>
+                                        <div class="ss-rv-card__reply mb-3">
+                                            <strong class="d-block mb-1"><i class="fa-solid fa-reply" aria-hidden="true"></i> Reply from <?= esc(ucwords(strtolower($company3))) ?></strong>
+                                            <p class="mb-0"><?= nl2br(esc($reply)) ?></p>
+                                        </div>
+                                    <?php endif; ?>
+
+                                    <footer class="ss-rv-card__foot d-flex align-items-center gap-3">
+                                        <span class="ss-rv-card__avatar d-inline-flex align-items-center justify-content-center flex-shrink-0" aria-hidden="true"><?= esc(strtoupper(mb_substr((string) ($r->name ?: 'C'), 0, 1))) ?></span>
+                                        <div class="lh-sm">
+                                            <strong class="ss-rv-card__name d-block"><?= esc($r->name ?: 'Customer') ?></strong>
+                                            <?php if ($place !== ''): ?>
+                                                <small class="ss-rv-card__place"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> <?= esc($place) ?></small>
+                                            <?php endif; ?>
+                                        </div>
+                                    </footer>
+                                </article>
+                            </div>
+                        <?php endforeach; ?>
+                    <?php else: ?>
+                        <div class="col-12 w-100" id="initialEmptyAlert">
+                            <div class="ss-rv__empty text-center">
+                                <i class="fa-regular fa-star" aria-hidden="true"></i>
+                                <h3 class="mb-2"><?= !empty($star_filter) ? 'No ' . (int) $star_filter . '-star reviews yet' : 'No reviews yet' ?></h3>
+                                <p class="mb-3">Be the first to share your experience with us.</p>
+                                <button type="button" class="btn ss-btn ss-btn--primary rounded-pill fw-semibold" data-bs-toggle="modal" data-bs-target="#reviewModal">Write a Review</button>
+                            </div>
+                        </div>
+                    <?php endif; ?>
+                </div>
+
+                <!-- Pagination -->
+                <?php if ($total_rows > $per_page):
+                    $totalPages  = (int) ceil($total_rows / $per_page);
+                    $filterQuery = !empty($star_filter) ? ('&star=' . (int) $star_filter) : '';
+                ?>
+                    <nav class="d-flex justify-content-center mt-5" id="reviewsPagination" aria-label="Reviews pages">
+                        <ul class="ss-rv__pages list-unstyled d-flex flex-wrap gap-2 mb-0">
+                            <?php for ($i = 0; $i < $totalPages; $i++):
+                                $currOffset = $i * $per_page;
+                                $isCurrent  = ($currOffset == $offset);
+                            ?>
+                                <li>
+                                    <a class="ss-rv__page d-inline-flex align-items-center justify-content-center text-decoration-none<?= $isCurrent ? ' is-active' : '' ?>"
+                                       href="<?= site_url('reviews?per_page=' . $currOffset . $filterQuery) ?>#reviewsContainer"<?= $isCurrent ? ' aria-current="page"' : '' ?>><?= $i + 1 ?></a>
+                                </li>
+                            <?php endfor; ?>
+                        </ul>
+                    </nav>
+                <?php endif; ?>
             </div>
-        <?php endif; ?>
+
+        </div>
     </div>
 </section>
 
 <?= view('Modules\Reviews\Views\reviewmodal') ?>
 
 <script>
-// Filter tabs without refreshing page
-function filterReviewsTab(star, btnEl) {
-    document.querySelectorAll('.star-tab-btn').forEach(b => {
-        b.classList.remove('btn-primary', 'active');
-        b.classList.add('btn-light', 'border');
-    });
-    if (btnEl) {
-        btnEl.classList.remove('btn-light', 'border');
-        btnEl.classList.add('btn-primary', 'active');
-    }
-
-    const items = document.querySelectorAll('.review-card-item');
-    let visibleCount = 0;
-
-    items.forEach(card => {
-        const cardStar = card.getAttribute('data-stars');
-        if (star === 'all' || cardStar === String(star)) {
-            card.style.display = '';
-            visibleCount++;
-        } else {
-            card.style.display = 'none';
-        }
-    });
-
-    const emptyBox = document.getElementById('noReviewsMatch');
-    const initialAlert = document.getElementById('initialEmptyAlert');
-    if (initialAlert) initialAlert.classList.add('d-none');
-
-    if (emptyBox) {
-        if (visibleCount === 0) {
-            emptyBox.classList.remove('d-none');
-        } else {
-            emptyBox.classList.add('d-none');
-        }
-    }
-
-    const newUrl = (star === 'all') ? '<?= site_url('reviews') ?>' : ('<?= site_url('reviews') ?>?star=' + star);
-    window.history.pushState({ star: star }, '', newUrl);
-}
-
-// Add newly submitted review without page reload
+// Add the just-submitted review to the top of the list (text set via textContent, never innerHTML)
 function prependReviewCard(r) {
     const list = document.getElementById('reviewsList');
-    const emptyBox = document.getElementById('noReviewsMatch');
-    const initialAlert = document.getElementById('initialEmptyAlert');
-    if (emptyBox) emptyBox.classList.add('d-none');
-    if (initialAlert) initialAlert.classList.add('d-none');
+    if (!list) return;
+    const empty = document.getElementById('initialEmptyAlert');
+    if (empty) empty.remove();
 
-    const card = document.createElement('div');
-    card.className = 'col-lg-4 col-md-6 review-card-item';
-    card.setAttribute('data-stars', r.stars || 5);
+    const stars = Math.max(1, Math.min(5, parseInt(r.stars, 10) || 5));
+    const col = document.createElement('div');
+    col.className = 'col';
+    col.innerHTML =
+        '<article class="ss-rv-card ss-rv-card--new h-100 d-flex flex-column">' +
+            '<i class="fa-solid fa-quote-right ss-rv-card__q" aria-hidden="true"></i>' +
+            '<div class="d-flex align-items-center justify-content-between gap-2 mb-3">' +
+                '<div class="ss-rv__stars ss-rv__stars--sm">' +
+                    '<i class="fa-solid fa-star"></i>'.repeat(stars) + '<i class="fa-regular fa-star"></i>'.repeat(5 - stars) +
+                '</div>' +
+                '<span class="ss-rv-card__badge">Just now</span>' +
+            '</div>' +
+            '<p class="ss-rv-card__text flex-grow-1 mb-3"></p>' +
+            '<footer class="ss-rv-card__foot d-flex align-items-center gap-3">' +
+                '<span class="ss-rv-card__avatar d-inline-flex align-items-center justify-content-center flex-shrink-0"></span>' +
+                '<div class="lh-sm"><strong class="ss-rv-card__name d-block"></strong><small class="ss-rv-card__place"></small></div>' +
+            '</footer>' +
+        '</article>';
 
-    let starIcons = '';
-    const starsCount = parseInt(r.stars) || 5;
-    for (let i = 1; i <= 5; i++) {
-        starIcons += `<i class="bi bi-star${i <= starsCount ? '-fill' : ''}"></i>`;
-    }
-
-    let maskedEmail = '';
-    if (r.email) {
-        const parts = r.email.split('@');
-        const user = parts[0];
-        const dom = parts[1] || '';
-        maskedEmail = user.length > 3 ? (user.substr(0, 2) + '*'.repeat(user.length - 3) + user.slice(-1) + '@' + dom) : '***@' + dom;
-    }
-
-    const firstLetter = (r.name || 'C').charAt(0).toUpperCase();
-
-    card.innerHTML = `
-        <div class="card h-100 border-0 shadow-sm rounded-4 p-4 d-flex flex-column border-start border-4 border-success">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <div class="rating text-warning fs-6">
-                    ${starIcons}
-                </div>
-                <span class="badge bg-success-subtle text-success small">Just now</span>
-            </div>
-
-            ${r.city ? `<h6 class="fw-bold text-primary mb-2 fs-6"><i class="bi bi-geo-alt-fill me-1"></i> ${r.city}</h6>` : ''}
-
-            <p class="text-secondary small flex-grow-1 mb-3">
-                "${r.r_desc || ''}"
-            </p>
-
-            <div class="pt-3 border-top d-flex align-items-center gap-2">
-                <div class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center fw-bold" style="width: 38px; height: 38px; font-size: 0.9rem;">
-                    ${firstLetter}
-                </div>
-                <div>
-                    <strong class="d-block text-dark small">${r.name || 'Customer'}</strong>
-                    <span class="text-muted small">${maskedEmail}</span>
-                </div>
-            </div>
-        </div>
-    `;
-
-    if (list) {
-        list.prepend(card);
-    }
+    col.querySelector('.ss-rv-card__text').textContent = r.r_desc || '';
+    col.querySelector('.ss-rv-card__avatar').textContent = (r.name || 'C').charAt(0).toUpperCase();
+    col.querySelector('.ss-rv-card__name').textContent = r.name || 'Customer';
+    col.querySelector('.ss-rv-card__place').textContent = r.city ? '\u{1F4CD} ' + r.city : '';
+    list.prepend(col);
 }
 </script>

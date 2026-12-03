@@ -1,68 +1,90 @@
-<!-- Write Review Modal -->
-<div class="modal fade" id="reviewModal" tabindex="-1" aria-labelledby="reviewModalLabel" aria-hidden="true">
+<?php
+/**
+ * Write Review modal
+ * Styles: public/assets/css/style.css → "REVIEW MODAL (.ss-rm-*)"
+ * Posts to reviews/submit (AJAX, falls back to normal POST).
+ */
+?>
+<div class="modal fade ss-rm" id="reviewModal" tabindex="-1" aria-labelledby="reviewModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow rounded-4 p-3">
-            <div class="modal-header border-0 pb-0">
-                <div>
-                    <h5 class="modal-title fw-bold" id="reviewModalLabel">Write a Review</h5>
-                    <p class="text-muted small mb-0">Share your feedback with us.</p>
+        <div class="modal-content ss-rm__content border-0">
+
+            <div class="ss-rm__head position-relative d-flex align-items-center gap-3">
+                <span class="ss-rm__head-ico d-inline-flex align-items-center justify-content-center flex-shrink-0" aria-hidden="true"><i class="fa-solid fa-comment-dots"></i></span>
+                <div class="flex-grow-1">
+                    <h2 class="ss-rm__title mb-0" id="reviewModalLabel">Write a Review</h2>
+                    <p class="ss-rm__sub mb-0">How was your experience with <?= esc(ucwords(strtolower($company3 ?? ''))) ?>?</p>
                 </div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="ss-rm__close d-inline-flex align-items-center justify-content-center flex-shrink-0" data-bs-dismiss="modal" aria-label="Close">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
             </div>
-            
-            <div class="modal-body">
-                <div id="reviewModalResult"></div>
 
-                <form id="reviewForm" onsubmit="handleReviewSubmit(event)" enctype="multipart/form-data">
-                    <div class="mb-3 text-center">
-                        <label class="form-label fw-bold d-block text-muted small mb-1">Your Rating</label>
-                        <div class="rating-stars d-inline-flex flex-row-reverse justify-content-center gap-1 fs-3">
-                            <input type="radio" class="d-none star-radio" name="rating" value="5" id="star5" checked>
-                            <label for="star5" class="star-label bi bi-star-fill text-warning cursor-pointer"></label>
-                            
-                            <input type="radio" class="d-none star-radio" name="rating" value="4" id="star4">
-                            <label for="star4" class="star-label bi bi-star-fill text-warning cursor-pointer"></label>
-                            
-                            <input type="radio" class="d-none star-radio" name="rating" value="3" id="star3">
-                            <label for="star3" class="star-label bi bi-star-fill text-warning cursor-pointer"></label>
-                            
-                            <input type="radio" class="d-none star-radio" name="rating" value="2" id="star2">
-                            <label for="star2" class="star-label bi bi-star-fill text-warning cursor-pointer"></label>
-                            
-                            <input type="radio" class="d-none star-radio" name="rating" value="1" id="star1">
-                            <label for="star1" class="star-label bi bi-star-fill text-warning cursor-pointer"></label>
+            <div class="modal-body ss-rm__body">
+                <div id="reviewModalResult" aria-live="polite"></div>
+
+                <form id="reviewForm" action="<?= site_url('reviews/submit') ?>" method="post" onsubmit="handleReviewSubmit(event)" enctype="multipart/form-data" novalidate>
+
+                    <!-- Star rating (pure CSS highlight; radios kept for accessibility) -->
+                    <fieldset class="ss-rm__rating text-center mb-3">
+                        <legend class="ss-rm__label mb-2">Your Rating</legend>
+                        <div class="ss-rm__stars d-inline-flex flex-row-reverse justify-content-center">
+                            <?php
+                            $rateText = [5 => 'Excellent', 4 => 'Very Good', 3 => 'Good', 2 => 'Fair', 1 => 'Poor'];
+                            for ($s = 5; $s >= 1; $s--): ?>
+                                <input type="radio" class="ss-rm__star-input visually-hidden" name="rating" value="<?= $s ?>" id="rmStar<?= $s ?>" data-text="<?= $rateText[$s] ?>"<?= $s === 5 ? ' checked' : '' ?>>
+                                <label for="rmStar<?= $s ?>" class="ss-rm__star" title="<?= $s ?> star<?= $s > 1 ? 's' : '' ?> – <?= $rateText[$s] ?>">
+                                    <i class="fa-solid fa-star" aria-hidden="true"></i>
+                                    <span class="visually-hidden"><?= $s ?> star<?= $s > 1 ? 's' : '' ?></span>
+                                </label>
+                            <?php endfor; ?>
+                        </div>
+                        <span class="ss-rm__rate-text d-block mt-1" id="rmRateText">Excellent</span>
+                    </fieldset>
+
+                    <div class="row g-2 g-sm-3">
+                        <div class="col-sm-6">
+                            <label class="ss-rm__label" for="rmName">Full Name <span aria-hidden="true">*</span></label>
+                            <div class="ss-rm__field">
+                                <i class="fa-solid fa-user" aria-hidden="true"></i>
+                                <input type="text" id="rmName" name="name" class="ss-rm__input" required autocomplete="name" placeholder="Your name">
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="ss-rm__label" for="rmEmail">Email Address <span aria-hidden="true">*</span></label>
+                            <div class="ss-rm__field">
+                                <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+                                <input type="email" id="rmEmail" name="email" class="ss-rm__input" required autocomplete="email" placeholder="you@example.com">
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label class="ss-rm__label" for="rmCity">City / Location</label>
+                            <div class="ss-rm__field">
+                                <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                                <input type="text" id="rmCity" name="city" class="ss-rm__input" autocomplete="address-level2" placeholder="e.g. <?= esc($addressRegion ?? 'Bangalore', 'attr') ?>">
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label class="ss-rm__label" for="rmReview">Your Experience <span aria-hidden="true">*</span></label>
+                            <textarea id="rmReview" name="review" class="ss-rm__input ss-rm__textarea" rows="3" required maxlength="1500" placeholder="Tell us about the packing, moving or storage service you received..."></textarea>
+                        </div>
+                        <div class="col-12">
+                            <span class="ss-rm__label">Add Photos <small>(optional, up to 3)</small></span>
+                            <label class="ss-rm__drop d-flex align-items-center gap-3" for="rmPhotos">
+                                <span class="ss-rm__drop-ico d-inline-flex align-items-center justify-content-center flex-shrink-0" aria-hidden="true"><i class="fa-solid fa-camera"></i></span>
+                                <span class="lh-sm">
+                                    <strong class="d-block" id="rmPhotosText">Click to upload photos</strong>
+                                    <small>JPG, PNG or WEBP · max 5 MB each</small>
+                                </span>
+                            </label>
+                            <input type="file" id="rmPhotos" name="review_images[]" class="visually-hidden" multiple accept="image/jpeg,image/png,image/webp,image/gif">
                         </div>
                     </div>
 
-                    <div class="row g-2 mb-3">
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold small mb-1">Full Name *</label>
-                            <input type="text" name="name" class="form-control" required placeholder="Full Name">
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold small mb-1">Email Address *</label>
-                            <input type="email" name="email" class="form-control" required placeholder="Email Address">
-                        </div>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold small mb-1">City / Location</label>
-                        <input type="text" name="city" class="form-control" placeholder="City or Location">
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold small mb-1">Your Experience / Feedback *</label>
-                        <textarea name="review" class="form-control" rows="4" required placeholder="Share your experience and feedback with us..."></textarea>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold small mb-1">Upload Photos (Optional)</label>
-                        <input type="file" name="review_images[]" class="form-control form-control-sm" multiple accept="image/*">
-                    </div>
-
-                    <button type="submit" id="reviewSubmitBtn" class="btn btn-primary w-100 py-2 fw-bold rounded-pill">
-                        <i class="bi bi-send-fill me-1"></i> Submit Review
+                    <button type="submit" id="reviewSubmitBtn" class="btn ss-btn ss-btn--primary rounded-pill fw-semibold w-100 d-inline-flex align-items-center justify-content-center gap-2 mt-3">
+                        <i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Submit Review
                     </button>
+                    <p class="ss-rm__privacy text-center mb-0 mt-2"><i class="fa-solid fa-lock" aria-hidden="true"></i> Your email is never shown publicly.</p>
                 </form>
             </div>
         </div>
@@ -70,18 +92,51 @@
 </div>
 
 <script>
+(function () {
+    const form = document.getElementById('reviewForm');
+    if (!form) return;
+
+    // Rating label text
+    form.querySelectorAll('.ss-rm__star-input').forEach(function (r) {
+        r.addEventListener('change', function () {
+            document.getElementById('rmRateText').textContent = r.dataset.text;
+        });
+    });
+
+    // Selected photos text
+    const photos = document.getElementById('rmPhotos');
+    photos.addEventListener('change', function () {
+        const n = photos.files.length;
+        document.getElementById('rmPhotosText').textContent =
+            n === 0 ? 'Click to upload photos' : (n > 3 ? 'Only the first 3 photos will be uploaded' : n + ' photo' + (n > 1 ? 's' : '') + ' selected');
+    });
+})();
+
+function showReviewMsg(type, msg) {
+    const box = document.getElementById('reviewModalResult');
+    box.innerHTML = '';
+    const div = document.createElement('div');
+    div.className = 'ss-rm__alert ss-rm__alert--' + type;
+    div.textContent = msg;
+    box.appendChild(div);
+}
+
 function handleReviewSubmit(e) {
     e.preventDefault();
     const form = document.getElementById('reviewForm');
-    const resultBox = document.getElementById('reviewModalResult');
     const submitBtn = document.getElementById('reviewSubmitBtn');
+    const btnHtml = '<i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Submit Review';
 
     const name = form.querySelector('[name="name"]').value.trim();
-    const email = form.querySelector('[name="email"]').value.trim();
+    const email = form.querySelector('[name="email"]');
     const review = form.querySelector('[name="review"]').value.trim();
 
-    if (!name || !email || !review) {
-        resultBox.innerHTML = '<div class="alert alert-danger py-2 small mb-3">Please fill in Name, Email, and Review.</div>';
+    if (!name || !email.value.trim() || !review) {
+        showReviewMsg('error', 'Please fill in your name, email and review.');
+        return;
+    }
+    if (!email.checkValidity()) {
+        showReviewMsg('error', 'Please enter a valid email address.');
         return;
     }
 
@@ -89,50 +144,48 @@ function handleReviewSubmit(e) {
     formData.append('ajax', '1');
 
     submitBtn.disabled = true;
-    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Submitting...';
-    resultBox.innerHTML = '<p class="text-warning small mb-2"><i class="bi bi-hourglass-split"></i> Submitting your feedback...</p>';
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Submitting...';
+    document.getElementById('reviewModalResult').innerHTML = '';
 
-    fetch('<?= site_url('reviews/submit') ?>', {
+    fetch(form.action, {
         method: 'POST',
         body: formData,
-        headers: {
-            'X-Requested-With': 'XMLHttpRequest'
-        }
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
     })
-    .then(res => res.json())
-    .then(data => {
+    .then(function (res) { return res.json(); })
+    .then(function (data) {
         submitBtn.disabled = false;
-        submitBtn.innerHTML = '<i class="bi bi-send-fill me-1"></i> Submit Review';
+        submitBtn.innerHTML = btnHtml;
 
         if (data.status === 'success') {
-            resultBox.innerHTML = '<div class="alert alert-success py-2 small mb-3"><i class="bi bi-check-circle-fill me-1"></i> ' + (data.message || 'Thank you! Your review has been submitted.') + '</div>';
+            showReviewMsg('success', data.message || 'Thank you! Your review has been submitted.');
 
             const pageAlert = document.getElementById('pageSuccessAlert');
             if (pageAlert) {
                 pageAlert.classList.remove('d-none');
-                document.getElementById('pageSuccessText').innerText = data.message || 'Thank you! Your review has been submitted.';
+                document.getElementById('pageSuccessText').textContent = data.message || 'Thank you! Your review has been submitted.';
             }
-
             if (data.review && typeof prependReviewCard === 'function') {
                 prependReviewCard(data.review);
             }
 
             form.reset();
+            document.getElementById('rmRateText').textContent = 'Excellent';
+            document.getElementById('rmPhotosText').textContent = 'Click to upload photos';
 
-            setTimeout(() => {
+            setTimeout(function () {
                 const modalEl = document.getElementById('reviewModal');
-                const modalInstance = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
-                modalInstance.hide();
-                resultBox.innerHTML = '';
-            }, 1400);
+                (bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl)).hide();
+                document.getElementById('reviewModalResult').innerHTML = '';
+            }, 1600);
         } else {
-            resultBox.innerHTML = '<div class="alert alert-danger py-2 small mb-3"><i class="bi bi-exclamation-triangle-fill me-1"></i> ' + (data.message || 'Error occurred.') + '</div>';
+            showReviewMsg('error', data.message || 'Something went wrong. Please try again.');
         }
     })
-    .catch(err => {
+    .catch(function () {
         submitBtn.disabled = false;
-        submitBtn.innerHTML = '<i class="bi bi-send-fill me-1"></i> Submit Review';
-        resultBox.innerHTML = '<div class="alert alert-danger py-2 small mb-3">Unable to submit review. Please try again.</div>';
+        submitBtn.innerHTML = btnHtml;
+        showReviewMsg('error', 'Unable to submit review. Please try again.');
     });
 }
 </script>

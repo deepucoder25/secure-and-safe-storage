@@ -41,6 +41,38 @@ class Reviews_mdl extends Model
         return $builder->countAllResults();
     }
 
+    /**
+     * Rating summary of visible reviews: average, total and count per star (5 → 1).
+     */
+    public function get_stats(): array
+    {
+        $db   = \Config\Database::connect();
+        $rows = $db->table('reviews')
+            ->select('stars, COUNT(*) AS c')
+            ->where('status', 1)
+            ->groupBy('stars')
+            ->get()
+            ->getResult();
+
+        $byStar = [5 => 0, 4 => 0, 3 => 0, 2 => 0, 1 => 0];
+        $total  = 0;
+        $sum    = 0;
+        foreach ($rows as $row) {
+            $s = (int) $row->stars;
+            if (isset($byStar[$s])) {
+                $byStar[$s] = (int) $row->c;
+                $total     += (int) $row->c;
+                $sum       += $s * (int) $row->c;
+            }
+        }
+
+        return [
+            'total'   => $total,
+            'average' => $total ? round($sum / $total, 1) : 0,
+            'byStar'  => $byStar,
+        ];
+    }
+
     public function insert_review(array $data): bool
     {
         $db = \Config\Database::connect();

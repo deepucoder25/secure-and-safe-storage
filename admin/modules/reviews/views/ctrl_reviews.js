@@ -19,6 +19,7 @@ app.controller('ctrl_reviews',function($scope,$http){
 			email: r.email,
 			stars: r.rt,
 			r_title: r.t,
+			city: r.c,
 			r_desc: r.cmt,
 			r_type: r.ty,
 			admin_reply: r.ar,

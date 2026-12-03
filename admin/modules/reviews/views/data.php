@@ -174,9 +174,15 @@
                     </div>
                 </div>
 
-                <div class="field-group">
-                    <label class="field-label">Review Title</label>
-                    <input type="text" class="input-3d-control" ng-model="editForm.r_title" placeholder="Brief headline">
+                <div class="modal-row-2">
+                    <div class="field-group">
+                        <label class="field-label">City / Location <small>(shown on website)</small></label>
+                        <input type="text" class="input-3d-control" ng-model="editForm.city" placeholder="e.g. Bangalore">
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label">Review Title</label>
+                        <input type="text" class="input-3d-control" ng-model="editForm.r_title" placeholder="Brief headline">
+                    </div>
                 </div>
 
                 <div class="field-group">
@@ -185,7 +191,7 @@
                 </div>
 
                 <div class="field-group">
-                    <label class="field-label">Admin Reply</label>
+                    <label class="field-label">Admin Reply <small>(shown under the review on website)</small></label>
                     <textarea class="input-3d-control" rows="2" ng-model="editForm.admin_reply" placeholder="Write a response to this customer..."></textarea>
                 </div>
             </div>

@@ -31,8 +31,8 @@ class About extends BaseController
 
     public function faqs(): string
     {
-        $data['title']       = "Storage & Moving FAQs | {$this->brand}";
-        $data['description'] = "Answers to common questions about storage units, charges, security, transit insurance, booking time and vehicle moving at {$this->brand}, {$this->city}.";
+        $data['title']       = "Storage, Packers & Movers FAQs in {$this->city} | {$this->brand}";
+        $data['description'] = "FAQs on storage units, packers and movers charges, packing, vehicle shifting and transit insurance in {$this->city}. Get clear answers from {$this->brand}.";
         $data['page']        = 'faqs';
         $data['module']      = 'about';
         $data['view_file']   = 'Modules\About\Views\faqs';
@@ -42,8 +42,11 @@ class About extends BaseController
 
     public function testimonials(): string
     {
-        $data['title']       = "Customer Testimonials | {$this->brand}";
-        $data['description'] = "Read real testimonials from customers who stored and moved their belongings with {$this->brand}. Rated " . $this->comp['ratingValue'] . "/5 by happy customers in {$this->city}.";
+        $reviewsMdl = new \Modules\Reviews\Models\Reviews_mdl();
+
+        $data['title']       = "Customer Testimonials | {$this->brand} – Packers & Movers {$this->city}";
+        $data['description'] = "Read testimonials from customers who stored and moved their belongings with {$this->brand}. Real feedback on our storage and packers and movers service in {$this->city}.";
+        $data['stats']       = $reviewsMdl->get_stats();
         $data['page']        = 'testimonials';
         $data['module']      = 'about';
         $data['view_file']   = 'Modules\About\Views\testimonials';
@@ -53,8 +56,8 @@ class About extends BaseController
 
     public function privacy(): string
     {
-        $data['title']       = "Privacy Policy | {$this->brand}";
-        $data['description'] = "Learn how {$this->brand} collects, uses and protects your personal information when you book storage, packing or moving services with us.";
+        $data['title']       = "Privacy Policy | {$this->brand} – Storage & Movers in {$this->city}";
+        $data['description'] = "How {$this->brand} collects, uses and protects your personal data when you book storage, packers and movers or vehicle shifting in {$this->city}.";
         $data['page']        = 'privacy';
         $data['module']      = 'about';
         $data['view_file']   = 'Modules\About\Views\privacy';
@@ -64,8 +67,8 @@ class About extends BaseController
 
     public function terms(): string
     {
-        $data['title']       = "Terms & Conditions | {$this->brand}";
-        $data['description'] = "Terms and conditions for storage, packing, moving and vehicle transport services by {$this->brand}, {$this->city}. Please read them before booking.";
+        $data['title']       = "Terms & Conditions | {$this->brand} – Packers & Movers {$this->city}";
+        $data['description'] = "Terms for storage, packers and movers and car/bike transport in {$this->city}: quotes, payment, rescheduling, prohibited items and insurance claims.";
         $data['page']        = 'terms';
         $data['module']      = 'about';
         $data['view_file']   = 'Modules\About\Views\terms';
